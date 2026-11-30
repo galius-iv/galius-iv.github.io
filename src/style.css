@@ -258,10 +258,17 @@ footer { border-top-color: var(--edge); }
 .toc a.filt.k-qol { border-left-color: var(--blue); }
 .toc a.filt.k-game { border-left-color: var(--green); }
 .with-toc.doc { grid-template-columns: 13rem 1fr; }
-.group h2 { margin: 2.5rem 0 .6rem; padding-bottom: .4rem; border-bottom: 1px solid var(--edge); font-size: 1.3rem; }
-.group.k-feature h2 { color: var(--gold); }
-.group.k-qol h2 { color: var(--blue); }
-.group.k-game h2 { color: var(--green); }
+.release > h2 { margin: 2.75rem 0 0; padding-bottom: .4rem; border-bottom: 1px solid var(--edge); font-size: 1.5rem; }
+.release > h2 .date { font: 400 .9rem var(--mono); color: var(--text-faint); letter-spacing: 0;
+  text-transform: none; text-shadow: none; margin-left: .5rem; }
+.release[hidden] { display: none; }
+.toc.side .section-title { margin-top: 1rem; }
+.toc a.ver { display: block; padding: .1rem .6rem; font: .85rem var(--mono); }
+.group h3.kind { margin: 1.4rem 0 .4rem; padding-bottom: .3rem; border-bottom: 1px solid var(--steel-2); font-size: 1.1rem; }
+.group.k-feature h3.kind { color: var(--gold); }
+.group.k-qol h3.kind { color: var(--blue); }
+.group.k-game h3.kind { color: var(--green); }
+.group.k-port h3.kind { color: var(--violet); }
 .group[hidden] { display: none; }
 .chip[class*=" d-"] { color: var(--text-dim); }
 .item { display: flex; gap: 1rem; align-items: flex-start; padding: .8rem .2rem; border-bottom: 1px solid var(--steel-2); }
@@ -278,6 +285,7 @@ footer { border-top-color: var(--edge); }
 @media (max-width: 820px) {
   /* the filters as a row above the changes */
   .toc.side { display: flex; position: static; flex-direction: row; flex-wrap: wrap; max-height: none; }
+  .toc.side .section-title, .toc a.ver { display: none; }
   .toc a.filt { gap: .5rem; font-size: .85rem; }
   .item { flex-direction: column; }
   /* one column: .with-toc.doc above outranks .with-toc's own narrow rule */

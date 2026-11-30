@@ -9,7 +9,8 @@ screenshots, icon and tags) and writes DIR (default `dist/`, gitignored) from
 
 - index.html     the landing page; the download button names the last tag (`git describe`)
 - whatsnew.html  every change a player notices, two or three sentences each, from the
-                 entry's "After:" part, with its before/after screenshots
+                 entry's "After:" part, with its before/after screenshots; by release,
+                 newest first
 - changelog.html short, as the Discord announcement (tools/announce.py): each release,
                  its date and its changes one line each (the entries' titles), each
                  linking to its details; a long release shows its first SHORT_MAX
@@ -113,7 +114,8 @@ DOMAINS = [  # (key, label): where in the game a change is, CHANGELOG.md's [doma
 FEATURE = re.compile(r"modern UI|Android|Native Linux|Hotseat: several|\brelay\b|"
                      r"HD terrain|3D world map|zoom|\bfog\b|Realm borders|Health bars|"
                      r"A console|Keys can be remapped|IPv6|another language|Sharp on Retina|"
-                     r"Alt\+Enter")
+                     r"Alt\+Enter|Arrows on the world map|what it would produce|"
+                     r"Custom terrain|random map before")
 
 
 # ---------------------------------------------------------------- markdown
@@ -360,10 +362,12 @@ def kind_key(kind):
     return "platform"
 
 
-def noticeable(entry):
-    """False for the changes What's new leaves out: the port's own bugs fixed, and those
-    nobody sees in play (unreachable code, a hostile peer ...)."""
-    if entry["key"] == "port":
+def noticeable(entry, oldest=False):
+    """False for the changes What's new leaves out: those nobody sees in play (unreachable
+    code, a hostile peer ...), and the port's own bugs fixed in the oldest release (found
+    before anyone played a release). A port fix of a later release fixes what players of an
+    earlier one met (0.4.0's event log, its workers jumping back), so it is shown."""
+    if entry["key"] == "port" and oldest:
         return False
     note = entry["kind"].lower()
     return not re.search(r"\bno (visible |audible )?effect|unreachable|none in play|bad peer|"
@@ -546,45 +550,59 @@ def domain_chips(entry):
 
 
 def whatsnew(days, version, used):
-    """Every change a player notices, one short sentence each, under Features, QoL and Bug
-    fixes, newest first in each; the sidebar shows one domain's (Battle, Colony ...) or all.
-    The port's own bugs fixed are only in the changelog (noticeable)."""
-    items = [(e["version"], e) for _, _, entries in days for e in entries if noticeable(e)]
+    """Every change a player notices, one short sentence each, by release, newest first, and
+    in each under Features, QoL, Bug fixes and Port fixes; the sidebar shows one domain's
+    (Battle, Colony ...) or all, and jumps to a release."""
+    oldest = days[-1][0] if days else None
+    releases = [(ver, [e for e in entries if noticeable(e, ver == oldest)])
+                for ver, _, entries in days]
+    releases = [(ver, es) for ver, es in releases if es]
+    items = [e for _, es in releases for e in es]
     counts = {}
-    for _, e in items:
+    for e in items:
         for d in e["domains"]:
             counts[d] = counts.get(d, 0) + 1
     side = ['<a class="filt k-all on" href="#all" data-k="all">All<span>%d</span></a>' % len(items)]
     side += ['<a class="filt" href="#%s" data-k="%s">%s<span>%d</span></a>'
              % (k, k, label, counts[k]) for k, label in DOMAINS if counts.get(k)]
-    cards = {}
-    for ver, e in items:
-        pics = images(e)
-        pair = before_after(pics)
-        used.update(src for _, src in pics)
-        pics = pics[:2]
-        shots = ""
-        if pair:
-            shots = compare(pair, small=True)
-        elif pics:
-            shots = '<div class="thumbs">%s</div>' % "".join(
-                '<a href="%s"><img src="%s" alt="%s" loading="lazy"></a>'
-                % (img_path(src), img_path(src), html.escape(alt)) for alt, src in pics)
-        cards.setdefault(e["key"], []).append(
-            '<article class="item" id="%s" data-d="%s"><div class="item-text"><h3>%s</h3>'
-            '<p>%s <a class="more" href="changelog-details.html#%s">More</a></p>'
-            '<span class="meta">%s<span class="date">%s</span></span></div>%s</article>'
-            % (e["slug"], " ".join(e["domains"]), inline(plain_title(e)), inline(short(e)),
-               e["slug"], domain_chips(e), html.escape(ver), shots))
-    groups = ['<section class="group k-%s"><h2>%s</h2>%s</section>'
-              % (k, label, "\n".join(cards[k])) for k, label in KINDS if cards.get(k)]
+    side.append('<div class="section-title">Versions</div>')
+    side += ['<a class="ver" href="#%s">%s</a>' % (anchor(ver), html.escape(ver))
+             for ver, _ in releases]
+    sections = []
+    for ver, es in releases:
+        cards = {}
+        for e in es:
+            pics = images(e)
+            pair = before_after(pics)
+            used.update(src for _, src in pics)
+            pics = pics[:2]
+            shots = ""
+            if pair:
+                shots = compare(pair, small=True)
+            elif pics:
+                shots = '<div class="thumbs">%s</div>' % "".join(
+                    '<a href="%s"><img src="%s" alt="%s" loading="lazy"></a>'
+                    % (img_path(src), img_path(src), html.escape(alt)) for alt, src in pics)
+            cards.setdefault(e["key"], []).append(
+                '<article class="item" id="%s" data-d="%s"><div class="item-text"><h3>%s</h3>'
+                '<p>%s <a class="more" href="changelog-details.html#%s">More</a></p>'
+                '<span class="meta">%s<span class="date">%s</span></span></div>%s</article>'
+                % (e["slug"], " ".join(e["domains"]), inline(plain_title(e)), inline(short(e)),
+                   e["slug"], domain_chips(e), html.escape(ver), shots))
+        date = tag_date(ver) if ver != "Unreleased" else None
+        groups = ['<section class="group k-%s"><h3 class="kind">%s</h3>%s</section>'
+                  % (k, label, "\n".join(cards[k])) for k, label in KINDS if cards.get(k)]
+        sections.append('<section class="release" id="%s"><h2>%s%s</h2>%s</section>'
+                        % (anchor(ver), "Not released yet" if ver == "Unreleased" else html.escape(ver),
+                           ' <span class="date">%s</span>' % date if date else "",
+                           "\n".join(groups)))
     body = """<main class="wrap doc with-toc">
 <aside class="toc side">%s</aside>
 <div>
 <h1>What's new</h1>
-<p class="lead">What plays differently from the original Deadlock 2, by where in the game,
-newest first. The <a href="changelog-details.html">full changelog</a> has the details, and the
-port's own bugs fixed.</p>
+<p class="lead">What plays differently from the original Deadlock 2, release by release,
+newest first; the sidebar shows one part of the game alone. The
+<a href="changelog-details.html">full changelog</a> has the details.</p>
 <div class="items">%s</div>
 </div>
 </main>
@@ -597,7 +615,7 @@ function show(k) {
   if (![...filts].some(f => f.dataset.k === k)) k = 'all';
   filts.forEach(f => f.classList.toggle('on', f.dataset.k === k));
   items.forEach(i => i.hidden = k !== 'all' && !i.dataset.d.split(' ').includes(k));
-  document.querySelectorAll('.group').forEach(g => g.hidden = !g.querySelector('.item:not([hidden])'));
+  document.querySelectorAll('.group, .release').forEach(g => g.hidden = !g.querySelector('.item:not([hidden])'));
 }
 filts.forEach(f => f.addEventListener('click', e => {
   e.preventDefault();
@@ -606,7 +624,7 @@ filts.forEach(f => f.addEventListener('click', e => {
   window.scrollTo(0, 0);
 }));
 show(location.hash.slice(1));
-</script>""" % ("".join(side), "\n".join(groups))
+</script>""" % ("".join(side), "\n".join(sections))
     return page("What's new - OpenDeadlock", "new", body, version)
 
 
@@ -934,7 +952,7 @@ def main():
         f.write("User-agent: *\nAllow: /\nSitemap: %ssitemap.xml\n" % SITE_URL)
     if not update_manifest(args.out, version) and args.publish:
         print("build.py: no update manifest: the game's update check will find none", file=sys.stderr)
-    shown = sum(1 for e in entries if noticeable(e))
+    shown = sum(1 for ver, _, es in days for e in es if noticeable(e, ver == days[-1][0]))
     print("build.py: %s (v%s): %d changes, %d in What's new, %d pictures"
           % (args.out, version, len(entries), shown, len(used)))
     if missing:

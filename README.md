@@ -26,10 +26,12 @@ install.
   release's `update.json` and `update.json.sig` (made by OpenDeadlock's `tools/release.py`,
   GALI-38), fetched with `gh`; without them the ones served now are kept
 
-What's new groups the changes by domain, the `[battle]` after each CHANGELOG.md entry's
-kind (`DOMAINS` in build.py; the changelog's header lists them), each under Features, QoL
-and Bug fixes. It leaves out the port's own bugs fixed and the changes nobody notices in play
-(unreachable code, a hostile network peer ...); the full changelog has every entry.
+What's new lists the changes by release, newest first, each release's under Features, QoL,
+Bug fixes and Port fixes (Features: `FEATURE` in build.py, matched on the title); the sidebar
+filters by domain, the `[battle]` after each CHANGELOG.md entry's kind (`DOMAINS` in build.py;
+the changelog's header lists them), and jumps to a release. It leaves out the changes nobody
+notices in play (unreachable code, a hostile network peer ...) and the port's own bugs fixed
+in the first release (found before anyone played one); the full changelog has every entry.
 The short changelog lists each release's entries by title, the port's own fixes only
 counted, and cuts a long release at `SHORT_MAX` ("... and N more", as the Discord post).
 
