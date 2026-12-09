@@ -46,6 +46,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(os.path.dirname(HERE), "opendeadlock")  # the checkout; --repo sets it
 REPO_URL = "https://github.com/galius-iv/opendeadlock"
+# the top bar's and footer's GitHub link: the organisation, public, with all its repositories
+ORG_URL = "https://github.com/galius-iv"
 # the players' Discord server: finding games, questions, bugs
 DISCORD_URL = "https://discord.gg/XdEABUBC6Z"
 # The downloads: the release's files again, as a release of this repository, which is
@@ -536,8 +538,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </body></html>
 """ % {"title": html.escape(title), "desc": html.escape(PAGES[key][1]),
        "url": SITE_URL + ("" if key == "home" else PAGES[key][0]), "site": SITE_URL,
-       "nav": nav, "relay": json.dumps(RELAY_GAMES), "body": body, "version": version, "repo": REPO_URL, "discord": DISCORD_URL,
-       "repo_short": REPO_URL.split("//")[1], "extra": extra_head}
+       "nav": nav, "relay": json.dumps(RELAY_GAMES), "body": body, "version": version, "repo": ORG_URL, "discord": DISCORD_URL,
+       "repo_short": ORG_URL.split("//")[1], "extra": extra_head}
 
 
 def entry_title(entry):
