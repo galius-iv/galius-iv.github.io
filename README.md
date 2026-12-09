@@ -20,6 +20,8 @@ install.
   `{{REPO}}`, `{{DISCORD}}`, `{{BUGS}}`, `{{QOL}}`)
 - `src/style.css`: the colours, type and panels of the modern UI's design system
   (galius-iv/modern-ui, `ui.css`)
+- `src/fonts/`: Rajdhani Regular, SemiBold and Bold, the faces the game builds in (SIL OFL,
+  `OFL.txt`), copied into `dist/fonts/`; every heading, label and button is set in it
 - `build.py`: the pages, from the checkout's `CHANGELOG.md`; the screenshots it shows
   (`docs/readme/`, `docs/changelog/`) and the icon are copied into `dist/img/`; the update
   manifest the game checks once a day, `update/latest.json` and `latest.json.sig`, is the

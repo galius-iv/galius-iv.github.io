@@ -800,12 +800,12 @@ the others are only counted.</p>
 <img src="%(d7)s" alt="Relay uptime, 7 days" height="20">
 <img src="%(d30)s" alt="Relay uptime, 30 days" height="20"></a>
 <div class="section-title">Waiting for players</div>
-<ul class="games" id="lobbies"><li class="empty">Loading&hellip;</li></ul>
+<ul class="games" id="lobbies"><li class="empty busy">Loading&hellip;</li></ul>
 <p class="dim join">Join with the game's code: F2 on the Join a Game screen, or
 <code>--join CODE</code> on the command line. All players need the same version.
 Looking for players? Ask on <a href="%(discord)s">Discord</a>.</p>
 <div class="section-title">Under way</div>
-<ul class="games" id="playing"><li class="empty">Loading&hellip;</li></ul>
+<ul class="games" id="playing"><li class="empty busy">Loading&hellip;</li></ul>
 <div class="section-title">Played</div>
 <div class="stats small" id="played">
   <div class="stat"><b data-k="today">&ndash;</b><span>today</span></div>
@@ -857,6 +857,8 @@ async function load() {
     status.textContent = 'Updated ' + new Date().toLocaleTimeString() + ' \u00b7 every 30 s';
   } catch (e) {
     status.textContent = 'The relay could not be reached; trying again in 30 s.';
+    document.querySelectorAll('.games li.busy').forEach(li => {   // no spinner left turning
+      li.classList.remove('busy'); li.textContent = 'Not known yet.'; });
   }
 }
 load();
@@ -928,6 +930,9 @@ def main():
             f.write(text)
     for name in ("style.css", "lightbox.js", "compare.js"):
         shutil.copy(os.path.join(HERE, "src", name), args.out)
+    # the game's own type, Rajdhani (SIL OFL, fonts/OFL.txt), as the design system loads it
+    shutil.rmtree(os.path.join(args.out, "fonts"), ignore_errors=True)
+    shutil.copytree(os.path.join(HERE, "src", "fonts"), os.path.join(args.out, "fonts"))
     shutil.copy(os.path.join(ROOT, "assets", "icon", "out", "opendeadlock.png"),
                 os.path.join(args.out, "img"))
     missing = []

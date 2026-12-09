@@ -4,6 +4,12 @@
    edge, faint scanlines, uppercase mono labels. Sizes in rem: a page, not a window
    that scales. */
 
+/* the game's type: Rajdhani, the three faces OpenDeadlock builds in (fonts/, SIL OFL), as the
+   design system's css/fonts.css: 600 and 700 SemiBold, 800 and over Bold */
+@font-face { font-family: "Rajdhani"; src: url("fonts/Rajdhani-Regular.ttf") format("truetype"); font-weight: 100 500; font-display: swap; }
+@font-face { font-family: "Rajdhani"; src: url("fonts/Rajdhani-SemiBold.ttf") format("truetype"); font-weight: 600 700; font-display: swap; }
+@font-face { font-family: "Rajdhani"; src: url("fonts/Rajdhani-Bold.ttf") format("truetype"); font-weight: 800 900; font-display: swap; }
+
 :root {
   --bg: #07090d;
   --steel-0: #0d1219;
@@ -21,7 +27,7 @@
   --red: #ff5f56;
   --blue: #4fb6ff;
   --violet: #b98cff;
-  --display: "DIN Alternate", "Bahnschrift", "Rajdhani", "Roboto Condensed", system-ui, sans-serif;
+  --display: "Rajdhani", "Bahnschrift", "Roboto Condensed", system-ui, sans-serif;
   --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: "SF Mono", Consolas, ui-monospace, monospace;
   --r: 6px;
@@ -192,7 +198,7 @@ h3 { letter-spacing: .03em; }
 
 .top { background: rgba(2, 10, 14, .88); border-bottom-color: var(--edge); }
 .brand { text-transform: uppercase; letter-spacing: .08em; }
-nav a { text-transform: uppercase; letter-spacing: .1em; font-size: .85rem; border-radius: 0; }
+nav a { text-transform: uppercase; letter-spacing: .1em; font-size: .9rem; font-weight: 600; border-radius: 0; }
 nav a:hover { background: var(--cyan-faint); text-shadow: none; }
 nav a.on { color: #fff; box-shadow: inset 0 -2px 0 var(--cyan); text-shadow: 0 0 8px var(--cyan); }
 nav a .n { color: var(--cyan); font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -310,6 +316,19 @@ footer { border-top-color: var(--edge); }
 .games li .name { font: 600 1.05rem var(--display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .games li .meta { color: var(--text-dim); font: .85rem var(--mono); white-space: nowrap; }
 .games li.empty { color: var(--text-faint); border-left-color: var(--edge); font-style: italic; }
+/* the first fetch under way: the game's working note, eight dots turning (modern-ui .busy-note) */
+.games li.busy { justify-content: flex-start; gap: .7rem; }
+.games li.busy::before { content: ""; width: 18px; height: 18px; flex: none; border-radius: 50%;
+  background: conic-gradient(from 22.5deg, rgba(70, 224, 255, .2), var(--cyan));
+  -webkit-mask: repeating-conic-gradient(from -11deg, #000 0 22deg, transparent 0 45deg),
+    radial-gradient(circle, transparent 5.5px, #000 6px 9px, transparent 9.5px);
+  -webkit-mask-composite: source-in;
+  mask: repeating-conic-gradient(from -11deg, #000 0 22deg, transparent 0 45deg),
+    radial-gradient(circle, transparent 5.5px, #000 6px 9px, transparent 9.5px);
+  mask-composite: intersect;
+  animation: busy-turn .72s steps(8) infinite; }
+@keyframes busy-turn { to { rotate: 1turn; } }
+@media (prefers-reduced-motion: reduce) { .games li.busy::before { animation: none; } }
 .games .code { font: 700 .95rem var(--mono); letter-spacing: .12em; color: var(--green);
   background: rgba(110, 240, 142, .12); border: 1px solid rgba(110, 240, 142, .4); padding: .1rem .5rem; cursor: pointer; }
 .games .code:hover { background: rgba(110, 240, 142, .24); }
