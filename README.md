@@ -28,6 +28,14 @@ install.
   release's `update.json` and `update.json.sig` (made by OpenDeadlock's `tools/release.py`,
   GALI-38), fetched with `gh`; without them the ones served now are kept
 
+Besides the pages, the build writes `feed.xml` (the releases as an Atom feed),
+`llms.txt` (the site in Markdown for AI assistants, llmstxt.org), `sitemap.xml` with each
+page's last release date, and schema.org JSON-LD in the landing page's head (OpenDeadlock as
+a free game based on Deadlock II) and the FAQ's (its questions, as an FAQPage). With Pillow
+(`pip install pillow`) it serves every screenshot as WebP (about 27 MB in place of 103 MB;
+the PNGs stay beside them), small icons, and `og.jpg`; encoded WebPs are kept in `.cache/`.
+Every `<img>` gets its width and height.
+
 What's new lists the changes by release, newest first, each release's under Features, QoL,
 Bug fixes and Port fixes (Features: `FEATURE` in build.py, matched on the title); the sidebar
 filters by domain, the `[battle]` after each CHANGELOG.md entry's kind (`DOMAINS` in build.py;

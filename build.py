@@ -483,8 +483,9 @@ def page(title, active, body, version, extra_head="", key=None):
 <meta property="og:image:alt" content="OpenDeadlock: Deadlock 2's world map in the modern interface">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#07090d">
-<link rel="icon" href="img/opendeadlock.png">
-<link rel="apple-touch-icon" href="img/opendeadlock.png">
+<link rel="icon" href="img/icon-64.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="alternate" type="application/atom+xml" title="OpenDeadlock releases" href="feed.xml">
 <link rel="stylesheet" href="style.css">%(extra)s
 <!-- Google Tag Manager: the {'gtm.start', event: 'gtm.js'} push is what fires the container's
      triggers (Initialization / Page View); loading gtm.js without it sends GA nothing -->
@@ -497,7 +498,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NRDTCGKT"
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <header class="top"><div class="wrap">
-  <a class="brand" href="index.html"><img src="img/opendeadlock.png" alt="">OpenDeadlock</a>
+  <a class="brand" href="index.html"><img src="img/icon-64.png" alt="">OpenDeadlock</a>
   <button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="nav"><i></i><i></i><i></i></button>
   <nav id="nav">%(nav)s<a class="ext" href="%(discord)s">Discord<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7 9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a><a class="ext" href="%(repo)s">GitHub<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7 9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a></nav>
 </div></header>
@@ -916,18 +917,16 @@ def main():
               "SIZES": html.escape(json.dumps(release_info(version)[0])),
               "BUGS": str(counts["game"]),
               "QOL": str(counts["feature"] + counts["qol"])}
-    for name, key, title in [("index.html", "home", "OpenDeadlock - Deadlock 2, rebuilt for today"),
+    for name, key, title in [("index.html", "home", "OpenDeadlock - Deadlock 2: Shrine Wars, rebuilt for today"),
                              ("faq.html", "faq", "FAQ - OpenDeadlock")]:
         text = open(os.path.join(HERE, "src", name), encoding="utf-8").read()
         for k, v in fields.items():
             text = text.replace("{{%s}}" % k, v)
-        pages[name] = page(title, key, re.search(r"<body>(.*)</body>", text, re.S).group(1).strip(),
-                           version)
+        body = re.search(r"<body>(.*)</body>", text, re.S).group(1).strip()
+        pages[name] = page(title, key, body, version,
+                           extra_head=ld_json(home_ld(version) if key == "home" else faq_ld(body)))
         used.update(re.findall(r'src="img/([^"]+)"', text))
 
-    for name, text in pages.items():
-        with open(os.path.join(args.out, name), "w", encoding="utf-8") as f:
-            f.write(text)
     for name in ("style.css", "lightbox.js", "compare.js"):
         shutil.copy(os.path.join(HERE, "src", name), args.out)
     # the game's own type, Rajdhani (SIL OFL, fonts/OFL.txt), as the design system loads it
@@ -947,12 +946,23 @@ def main():
     for src in missing:
         print("build.py: missing picture %s" % src, file=sys.stderr)
     og_image(os.path.join(args.out, "img"))
+    icons(os.path.join(args.out, "img"))
+    with open(os.path.join(args.out, "feed.xml"), "w", encoding="utf-8") as f:
+        f.write(feed(days))
+    with open(os.path.join(args.out, "llms.txt"), "w", encoding="utf-8") as f:
+        f.write(llms(version, counts))
+    swap = webp(os.path.join(args.out, "img"))
+    for name, text in pages.items():
+        with open(os.path.join(args.out, name), "w", encoding="utf-8") as f:
+            f.write(sized(text, os.path.join(args.out, "img"), swap))
+    released = tag_date("v" + version)  # the pages change with a release: the sitemap's lastmod
     with open(os.path.join(args.out, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n'
                 '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n%s</urlset>\n'
-                % "".join("  <url><loc>%s%s</loc></url>\n"
-                          % (SITE_URL, "" if k == "home" else name) for k, (name, _) in PAGES.items()
-                          if k not in HIDDEN_PAGES))
+                % "".join("  <url><loc>%s%s</loc>%s</url>\n"
+                          % (SITE_URL, "" if k == "home" else name,
+                             "<lastmod>%s</lastmod>" % released if released and k != "games" else "")
+                          for k, (name, _) in PAGES.items() if k not in HIDDEN_PAGES))
     with open(os.path.join(args.out, "robots.txt"), "w", encoding="utf-8") as f:
         f.write("User-agent: *\nAllow: /\nSitemap: %ssitemap.xml\n" % SITE_URL)
     if not update_manifest(args.out, version) and args.publish:
@@ -965,6 +975,147 @@ def main():
     if args.publish:
         publish(args.out, version)
     return 0
+
+
+def ld_json(data):
+    """A <script type="application/ld+json"> for the head: what search engines and AI
+    answer engines read as the page's facts (schema.org)."""
+    return '\n<script type="application/ld+json">%s</script>' % json.dumps(
+        data, ensure_ascii=False).replace("</", "<\\/")
+
+
+def home_ld(version):
+    """The landing page's facts: the site, and OpenDeadlock as a free game for four
+    systems, based on Deadlock II (Cyberlore, Accolade, 1998)."""
+    return {"@context": "https://schema.org", "@graph": [
+        {"@type": "WebSite", "@id": SITE_URL + "#site", "url": SITE_URL, "name": "OpenDeadlock",
+         "description": PAGES["home"][1]},
+        {"@type": ["VideoGame", "SoftwareApplication"], "@id": SITE_URL + "#game",
+         "name": "OpenDeadlock", "alternateName": ["Deadlock 2 port", "Deadlock II: Shrine Wars port"],
+         "url": SITE_URL, "description": PAGES["home"][1],
+         "image": SITE_URL + "img/og.jpg", "softwareVersion": version,
+         "applicationCategory": "GameApplication", "genre": ["Turn-based strategy", "4X"],
+         "gamePlatform": ["Windows", "macOS", "Linux", "Android"],
+         "operatingSystem": "Windows, macOS, Linux, Android",
+         "playMode": ["SinglePlayer", "MultiPlayer"],
+         "downloadUrl": SITE_URL + "downloads.html", "releaseNotes": SITE_URL + "changelog.html",
+         "isAccessibleForFree": True,
+         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+         "softwareRequirements": "Your own copy of Deadlock II: Shrine Wars (GOG or Steam)",
+         "sameAs": [DISCORD_URL],
+         "isBasedOn": {"@type": "VideoGame", "name": "Deadlock II: Shrine Wars",
+                       "alternateName": "Deadlock 2", "datePublished": "1998",
+                       "author": {"@type": "Organization", "name": "Cyberlore Studios"},
+                       "publisher": {"@type": "Organization", "name": "Accolade"},
+                       "genre": ["Turn-based strategy", "4X"],
+                       "sameAs": ["https://www.gog.com/game/deadlock_2_shrine_wars",
+                                  "https://store.steampowered.com/app/328450"]}}]}
+
+
+def faq_ld(body):
+    """The FAQ's questions and answers (its <details>), as schema.org's FAQPage."""
+    def text(h):
+        h = re.sub(r"\{\{\w+\}\}", "", h)
+        return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", h))).strip()
+    qs = [{"@type": "Question", "name": text(q),
+           "acceptedAnswer": {"@type": "Answer", "text": text(a)}}
+          for q, a in re.findall(r"<summary>(.*?)</summary>(.*?)</details>", body, re.S)]
+    return {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": qs}
+
+
+def feed(days):
+    """feed.xml: the releases as an Atom feed, newest first, each its changes one line a
+    title (as the short changelog), for feed readers and anyone watching for releases."""
+    esc = html.escape
+    items, newest = [], None
+    for ver, _, entries in days:
+        date = tag_date(ver) if ver != "Unreleased" else None
+        if not date:
+            continue
+        newest = newest or date
+        shown = [e for e in entries if e["key"] != "port"]
+        port = len(entries) - len(shown)
+        lines = "".join("<li>%s</li>" % esc(html.unescape(plain_title(e))) for e in shown)
+        if port:
+            lines += "<li>%d port fix%s</li>" % (port, "es" * (port != 1))
+        link = "%schangelog.html#%s" % (SITE_URL, anchor(ver))
+        items.append("""  <entry>
+    <title>OpenDeadlock %s</title>
+    <id>%s</id>
+    <link href="%s"/>
+    <updated>%sT00:00:00Z</updated>
+    <content type="html">%s</content>
+  </entry>
+""" % (esc(ver), link, link, date, esc("<ul>%s</ul>" % lines)))
+    return """<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>OpenDeadlock releases</title>
+  <subtitle>Deadlock 2: Shrine Wars, rebuilt for today: what each release changed</subtitle>
+  <id>%s</id>
+  <link href="%s"/>
+  <link rel="self" href="%sfeed.xml"/>
+  <updated>%sT00:00:00Z</updated>
+  <author><name>OpenDeadlock</name></author>
+%s</feed>
+""" % (SITE_URL, SITE_URL, SITE_URL, newest or "1998-01-01", "".join(items))
+
+
+def llms(version, counts):
+    """llms.txt (llmstxt.org): the site in plain Markdown for AI assistants and answer
+    engines: what OpenDeadlock is, what it needs, and where each answer is."""
+    return """# OpenDeadlock
+
+> OpenDeadlock is Deadlock II: Shrine Wars (Cyberlore Studios, Accolade, 1998), a
+> turn-based 4X strategy game, rebuilt from its own code to run natively on Windows,
+> macOS, Linux and Android. Free; you need your own copy of Deadlock 2 (GOG or Steam).
+> Unofficial fan project, not affiliated with the rights holder.
+
+Key facts:
+
+- Current version: %(version)s. Downloads: %(site)sdownloads.html
+- The rules and balance are the original's, with %(bugs)d of its bugs fixed and %(qol)d
+  improvements (most can be turned off in Settings).
+- A classic interface (the original's screens, scaled) or a modern one at the window's
+  size; HD terrain and a zooming 3D world map.
+- Network play over the internet through a public relay (a six-letter code, no port to
+  open), across Windows, macOS and Linux; hotseat; spectators; dedicated hosts.
+- Every game is recorded as a replay; a score screen tells each finished game.
+- It reads the game's files from an installed Deadlock 2 or from GOG's installer, and
+  keeps the original's save format. No game data is included.
+
+## Pages
+
+- [Home](%(site)s): what OpenDeadlock is, what Deadlock 2 is, screenshots, getting started
+- [Downloads](%(site)sdownloads.html): every system's build of the last release
+- [What's new](%(site)swhatsnew.html): every change a player notices, with before/after screenshots
+- [Changelog](%(site)schangelog.html): each release, one line a change ([Atom feed](%(site)sfeed.xml))
+- [FAQ](%(site)sfaq.html): installing, settings, saves, multiplayer, reporting a bug
+- [Online games](%(site)sgames.html): the public relay's games, live
+
+## Elsewhere
+
+- [Discord](%(discord)s): players, finding games, help
+- [Deadlock 2 on GOG](https://www.gog.com/game/deadlock_2_shrine_wars)
+- [Deadlock 2 on Steam](https://store.steampowered.com/app/328450)
+""" % {"version": version, "site": SITE_URL, "discord": DISCORD_URL,
+       "bugs": counts["game"], "qol": counts["feature"] + counts["qol"]}
+
+
+def icons(img):
+    """img/icon-64.png (the tab's icon, the top bar's) and icon-180.png (a phone's home
+    screen), from the 1024-pixel icon every page would otherwise load. Needs Pillow;
+    without it, copies of the big one."""
+    src = os.path.join(img, "opendeadlock.png")
+    try:
+        from PIL import Image
+    except ImportError:
+        for n in (64, 180):
+            shutil.copy(src, os.path.join(img, "icon-%d.png" % n))
+        return
+    with Image.open(src) as im:
+        for n in (64, 180):
+            im.convert("RGBA").resize((n, n), Image.LANCZOS).save(
+                os.path.join(img, "icon-%d.png" % n), optimize=True)
 
 
 def og_image(img):
@@ -1001,6 +1152,99 @@ def og_image(img):
     draw.text((174, 530), "Deadlock 2, rebuilt for today's machines", font=font(32, 5),
               fill=(70, 224, 255))
     pic.save(os.path.join(img, "og.jpg"), quality=85, optimize=True, progressive=True)
+
+
+def img_size(path):
+    """A PNG's, GIF's or WebP's width and height, from its header; None for another."""
+    try:
+        with open(path, "rb") as f:
+            head = f.read(30)
+    except OSError:
+        return None
+    if head[:8] == b"\x89PNG\r\n\x1a\n":
+        return int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")
+    if head[:4] == b"GIF8":
+        return int.from_bytes(head[6:8], "little"), int.from_bytes(head[8:10], "little")
+    if head[:4] == b"RIFF" and head[8:12] == b"WEBP":
+        if head[12:16] == b"VP8 ":
+            return (int.from_bytes(head[26:28], "little") & 0x3fff,
+                    int.from_bytes(head[28:30], "little") & 0x3fff)
+        if head[12:16] == b"VP8L":
+            b = int.from_bytes(head[21:25], "little")
+            return (b & 0x3fff) + 1, ((b >> 14) & 0x3fff) + 1
+        if head[12:16] == b"VP8X":
+            return int.from_bytes(head[24:27], "little") + 1, int.from_bytes(head[27:30], "little") + 1
+    return None
+
+
+def webp(img):
+    """A WebP beside each PNG and GIF in img (the folder of pictures shown) that is smaller,
+    {name: its .webp}: the pages then show the WebP (every browser of the last years reads
+    it) and the PNG stays for links from elsewhere. A still picture is lossless when that
+    costs little over lossy (the classic screens' pixels stay sharp), else lossy at 85; an
+    animated GIF lossy at 80. Kept in .cache/webp/ by the source's size and time, so a
+    build encodes only what changed. Needs Pillow; without it the pages keep PNG and GIF."""
+    try:
+        from PIL import Image, features
+        if not features.check("webp"):
+            raise ImportError
+    except ImportError:
+        print("build.py: no Pillow with WebP (pip install pillow): pictures served as PNG and GIF",
+              file=sys.stderr)
+        return {}
+    import io
+    cache = os.path.join(HERE, ".cache", "webp")
+    os.makedirs(cache, exist_ok=True)
+    swap = {}
+    for name in sorted(os.listdir(img)):
+        base, ext = os.path.splitext(name)
+        if ext.lower() not in (".png", ".gif") or name == "opendeadlock.png" or name.startswith("icon-"):
+            continue
+        src = os.path.join(img, name)
+        st = os.stat(src)
+        key = os.path.join(cache, "%s-%d-%d.webp" % (name, st.st_size, int(st.st_mtime)))
+        if not os.path.isfile(key):
+            with Image.open(src) as im:
+                if getattr(im, "is_animated", False):
+                    out = io.BytesIO()
+                    im.save(out, "WEBP", save_all=True, quality=80, method=4)
+                    data = out.getvalue()
+                else:
+                    im = im.convert("RGBA" if "A" in im.getbands() or "transparency" in im.info
+                                    else "RGB")
+                    lossy, lossless = io.BytesIO(), io.BytesIO()
+                    im.save(lossy, "WEBP", quality=85, method=4)
+                    im.save(lossless, "WEBP", lossless=True, method=4)
+                    data = (lossless.getvalue()
+                            if len(lossless.getvalue()) <= len(lossy.getvalue()) * 1.15
+                            else lossy.getvalue())
+            with open(key, "wb") as f:
+                f.write(data)
+        if os.path.getsize(key) < st.st_size:
+            shutil.copy(key, os.path.join(img, base + ".webp"))
+            swap[name] = base + ".webp"
+    before = sum(os.path.getsize(os.path.join(img, n)) for n in swap)
+    after = sum(os.path.getsize(os.path.join(img, w)) for w in swap.values())
+    print("build.py: %d pictures as WebP, %.1f MB in place of %.1f MB"
+          % (len(swap), after / 1e6, before / 1e6))
+    return swap
+
+
+def sized(text, img, swap):
+    """A page with its pictures as WebP where there is one (swap, from webp()), the links
+    the lightbox opens too, and each <img> of img/ given its width and height, so the page
+    does not jump as the pictures come in."""
+    def tag(m):
+        t = m.group(0)
+        src = re.search(r'src="img/([^"]+)"', t)
+        if src and " width=" not in t:
+            size = img_size(os.path.join(img, src.group(1)))
+            if size:
+                t = t[:-1].rstrip("/").rstrip() + ' width="%d" height="%d">' % size
+        return t
+    text = re.sub(r"<img\b[^>]*>", tag, text)
+    return re.sub(r'((?:src|href)="img/)([^"]+)"',
+                  lambda m: '%s%s"' % (m.group(1), swap.get(m.group(2), m.group(2))), text)
 
 
 def update_manifest(out, version):

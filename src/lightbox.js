@@ -18,7 +18,7 @@
     const a = group[at], pic = a.querySelector('img');
     img.src = a.getAttribute('href');
     img.alt = pic.alt;
-    img.classList.toggle('pixel', !!a.closest('.classic, .shots'));
+    img.classList.toggle('pixel', !!a.closest('.classic, .shots, .about-grid'));
     cap.textContent = a.closest('figure')?.querySelector('figcaption')?.textContent || pic.alt;
     box.querySelector('.lb-prev').hidden = box.querySelector('.lb-next').hidden = group.length < 2;
   };

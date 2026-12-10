@@ -6,8 +6,8 @@
 <html><body>
 <section class="hero">
   <div class="wrap">
-    <p class="eyebrow">Deadlock II: Shrine Wars</p>
-    <h1>The 1998 strategy classic, <br>rebuilt for today's machines.</h1>
+    <p class="eyebrow">The 1998 strategy classic</p>
+    <h1>Deadlock II: Shrine Wars, <br>rebuilt for today's machines.</h1>
     <p class="lead">OpenDeadlock is Deadlock 2 rebuilt from its own code: the same game,
     native on Windows, macOS, Linux and Android, in HD, with a modern interface, network
     play that works, and the original's bugs fixed.</p>
@@ -42,18 +42,40 @@
   </a>
   <div class="section-title">Classic</div>
   <div class="gallery classic">
-    <a href="img/mainmenu.png"><img src="img/mainmenu.png" alt="The main menu"></a>
-    <a href="img/worldmap.png"><img src="img/worldmap.png" alt="The world map at the start of a game"></a>
-    <a href="img/colony.png"><img src="img/colony.png" alt="Zoomed into the home colony"></a>
+    <a href="img/mainmenu.png"><img loading="lazy" src="img/mainmenu.png" alt="The main menu"></a>
+    <a href="img/worldmap.png"><img loading="lazy" src="img/worldmap.png" alt="The world map at the start of a game"></a>
+    <a href="img/colony.png"><img loading="lazy" src="img/colony.png" alt="Zoomed into the home colony"></a>
   </div>
   <div class="section-title">Modern</div>
   <div class="gallery modern">
-    <a href="img/modern-mainmenu.png"><img src="img/modern-mainmenu.png" alt="The main menu in the modern UI"></a>
-    <a href="img/modern-worldmap.png"><img src="img/modern-worldmap.png" alt="The world map in the modern UI"></a>
-    <a href="img/modern-colony.png"><img src="img/modern-colony.png" alt="The home colony in the modern UI, the City Center's panel open"></a>
+    <a href="img/modern-mainmenu.png"><img loading="lazy" src="img/modern-mainmenu.png" alt="The main menu in the modern UI"></a>
+    <a href="img/modern-worldmap.png"><img loading="lazy" src="img/modern-worldmap.png" alt="The world map in the modern UI"></a>
+    <a href="img/modern-colony.png"><img loading="lazy" src="img/modern-colony.png" alt="The home colony in the modern UI, the City Center's panel open"></a>
   </div>
   <p class="caption">The same screens in the original's interface and in the modern one; you
   choose at the first start, and can switch in Settings.</p>
+</section>
+
+<section class="wrap about">
+  <h2>What is Deadlock 2?</h2>
+  <div class="about-grid">
+    <div>
+      <p>Deadlock II: Shrine Wars is a turn-based 4X strategy game by Cyberlore Studios,
+      published by Accolade in 1998. Seven races land on a contested planet and race to
+      own it: you found colonies, build them up tile by tile, research, trade on the Black
+      Market, make and break alliances, and send armies into battle.</p>
+      <p>You win one of three ways. <strong>Manifest Destiny</strong> means founding the
+      target number of colonies. <strong>Conquest</strong> means wiping out your rivals. In
+      <strong>Shrine Wars</strong>, you find the planet's Hidden Shrines and hold enough of
+      them for long enough. The races are the ChCh-t, Humans, Maug, Re'Lu, Skirineen,
+      Tarth and Uva Mosk, and each one plays differently. Play against computer players,
+      a campaign for every race, or other people over the network.</p>
+      <p>OpenDeadlock is that game, rebuilt from its own code. The rules and balance are
+      the original's; what changed is listed, change by change, in
+      <a href="whatsnew.html">What's new</a>.</p>
+    </div>
+    <a href="img/colony.png"><img loading="lazy" src="img/colony.png" alt="A colony in Deadlock 2: buildings on its tiles, the land around it"></a>
+  </div>
 </section>
 
 <section class="wrap">
@@ -104,12 +126,14 @@
     <li><strong>Get Deadlock 2.</strong> Installed from the CD, Steam or GOG, or just GOG's
     installer: OpenDeadlock reads the game's files from either.</li>
     <li><strong>Download OpenDeadlock</strong> for your system from the
-    <a href="downloads.html">downloads</a> and unpack it anywhere.</li>
-    <li><strong>Start OpenDeadlock</strong> and select your Deadlock 2 folder or GOG's
-    installer. On macOS, run <code>xattr -dr com.apple.quarantine .</code> in OpenDeadlock's
-    folder once first. Linux has no folder dialog: put OpenDeadlock's files in the Deadlock 2
-    folder itself, put GOG's installer in OpenDeadlock's folder, or name either as
-    <code>gamedir=</code> in <code>opendeadlock.ini</code>.</li>
+    <a href="downloads.html">downloads</a> and unpack it anywhere. On Android, install
+    the APK.</li>
+    <li><strong>Start OpenDeadlock</strong> and choose your Deadlock 2 folder or GOG's
+    installer in your system's own picker (on Linux your desktop's, or zenity's; without
+    either, the window says what to do), and it copies the game's files. Your Deadlock 2 is
+    not changed. On macOS, first run
+    <code>xattr -dr com.apple.quarantine .</code> once in OpenDeadlock's folder (the build is
+    not notarized yet).</li>
   </ol>
   <p class="dim">More in the <a href="{{REPO}}#readme">README</a>: building from source,
   settings, network play and reporting a bug.</p>
