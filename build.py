@@ -999,7 +999,7 @@ def home_ld(version):
          "operatingSystem": "Windows, macOS, Linux, Android",
          "playMode": ["SinglePlayer", "MultiPlayer"],
          "downloadUrl": SITE_URL + "downloads.html", "releaseNotes": SITE_URL + "changelog.html",
-         "codeRepository": REPO_URL, "isAccessibleForFree": True,
+         "isAccessibleForFree": True,
          "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
          "softwareRequirements": "Your own copy of Deadlock II: Shrine Wars (GOG or Steam)",
          "sameAs": [DISCORD_URL],
