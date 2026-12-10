@@ -36,6 +36,15 @@
 </details>
 
 <details>
+  <summary>After updating, OpenDeadlock asks for Deadlock 2 again</summary>
+  <p>Since 0.6.0 the game's dialogs, menus and texts are read from your own
+  <code>DEADLOCK.EXE</code> instead of coming with the download. An older <code>data/</code>
+  folder does not have it, so OpenDeadlock takes that one file (1.7 MB) once, from the
+  Deadlock 2 folder or GOG's installer it was given before, or asks for it. Nothing else is
+  copied again; your saves and settings stay as they were.</p>
+</details>
+
+<details>
   <summary>macOS says the app is damaged or can't be opened</summary>
   <p>The macOS build is not notarized yet. Once, in OpenDeadlock's folder, run
   <code>xattr -dr com.apple.quarantine .</code> in Terminal, then start
