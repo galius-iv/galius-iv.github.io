@@ -403,6 +403,8 @@ a.online .go { margin-left: auto; color: var(--cyan); text-transform: uppercase;
 .faq details[open] summary::after { content: "\2212"; }
 .faq summary:hover { color: #fff; }
 .faq details p { margin: 0; padding: 0 1rem .9rem; color: var(--text-dim); }
+.faq details ul { margin: 0; padding: 0 1rem .9rem 2.2rem; color: var(--text-dim); }
+.faq details li { margin-bottom: .35rem; }
 
 /* the phone's menu: a button in place of the links, which open as a panel under the bar */
 .menu { display: none; margin-left: auto; width: 2.6rem; height: 2.4rem; padding: 0 .6rem;
@@ -480,3 +482,10 @@ a.online .go { margin-left: auto; color: var(--cyan); text-transform: uppercase;
 .rel li a { color: var(--text); }
 .rel li .dom { color: var(--text-faint); font-style: italic; font-size: .88rem; }
 .rel-more { margin: .4rem 0 0; font-size: .9rem; }
+
+/* the landing page's What is Deadlock 2?: the text, a colony beside it */
+.about-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1.5rem; align-items: start; }
+.about-grid p { color: var(--text-dim); margin: 0 0 .9rem; }
+.about-grid a:has(img) { display: block; border: 1px solid var(--edge); border-top-color: var(--edge-hi); }
+.about-grid img { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+@media (max-width: 760px) { .about-grid { grid-template-columns: 1fr; } }
