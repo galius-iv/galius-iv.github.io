@@ -760,13 +760,16 @@ def downloads(version):
                " <small>%.1f MB</small>" % (size / 1e6) if size else ""))
     apk = "opendeadlock-%s-android.apk" % version
     size = sizes.get(apk)
-    rows.append('<div class="dl-row"><div class="dl-what"><h3>Android <span>tablets</span></h3>'
-                '<p>Android 7 or later, tablets in landscape (arm64, x86_64). Tried on the '
-                'emulator so far. Install the APK and start it: the first start asks for your '
-                'Deadlock 2 folder or GOG\'s installer in Android\'s own pickers and copies the '
-                'game into the app.</p></div>'
-                '<a class="btn primary" href="%s%s">Download%s</a></div>'
-                % (base, apk, " <small>%.1f MB</small>" % (size / 1e6) if size else ""))
+    # a release made without the APK (release.py --no-android, or by CI) has no Android
+    # download: no row, rather than a button to a file that is not there (GALI-335)
+    if not sizes or size:
+        rows.append('<div class="dl-row"><div class="dl-what"><h3>Android <span>tablets</span></h3>'
+                    '<p>Android 7 or later, tablets in landscape (arm64, x86_64). Tried on the '
+                    'emulator so far. Install the APK and start it: the first start asks for your '
+                    'Deadlock 2 folder or GOG\'s installer in Android\'s own pickers and copies the '
+                    'game into the app.</p></div>'
+                    '<a class="btn primary" href="%s%s">Download%s</a></div>'
+                    % (base, apk, " <small>%.1f MB</small>" % (size / 1e6) if size else ""))
     sums = ('<a href="%sSHA256SUMS">SHA256SUMS</a>' % base) if (not sizes or "SHA256SUMS" in sizes) else ""
     body = """<main class="wrap doc downloads">
 <h1>Downloads</h1>
