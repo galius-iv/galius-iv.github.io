@@ -1,0 +1,34 @@
+# OpenDeadlock
+
+> OpenDeadlock is Deadlock II: Shrine Wars (Cyberlore Studios, Accolade, 1998), a
+> turn-based 4X strategy game, rebuilt from its own code to run natively on Windows,
+> macOS, Linux and Android. Free; you need your own copy of Deadlock 2 (GOG or Steam).
+> Unofficial fan project, not affiliated with the rights holder.
+
+Key facts:
+
+- Current version: 0.6.1. Downloads: https://galius-iv.github.io/downloads.html
+- The rules and balance are the original's, with 183 of its bugs fixed and 246
+  improvements (most can be turned off in Settings).
+- A classic interface (the original's screens, scaled) or a modern one at the window's
+  size; HD terrain and a zooming 3D world map.
+- Network play over the internet through a public relay (a six-letter code, no port to
+  open), across Windows, macOS and Linux; hotseat; spectators; dedicated hosts.
+- Every game is recorded as a replay; a score screen tells each finished game.
+- It reads the game's files from an installed Deadlock 2 or from GOG's installer, and
+  keeps the original's save format. No game data is included.
+
+## Pages
+
+- [Home](https://galius-iv.github.io/): what OpenDeadlock is, what Deadlock 2 is, screenshots, getting started
+- [Downloads](https://galius-iv.github.io/downloads.html): every system's build of the last release
+- [What's new](https://galius-iv.github.io/whatsnew.html): every change a player notices, with before/after screenshots
+- [Changelog](https://galius-iv.github.io/changelog.html): each release, one line a change ([Atom feed](https://galius-iv.github.io/feed.xml))
+- [FAQ](https://galius-iv.github.io/faq.html): installing, settings, saves, multiplayer, reporting a bug
+- [Online games](https://galius-iv.github.io/games.html): the public relay's games, live
+
+## Elsewhere
+
+- [Discord](https://discord.gg/XdEABUBC6Z): players, finding games, help
+- [Deadlock 2 on GOG](https://www.gog.com/game/deadlock_2_shrine_wars)
+- [Deadlock 2 on Steam](https://store.steampowered.com/app/328450)
