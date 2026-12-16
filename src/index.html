@@ -1,10 +1,10 @@
 <!doctype html>
 <!-- The landing page's body, a template: build.py wraps it in the site's header and
-     footer and fills {{VERSION}}, {{RELEASE}}, {{DOWNLOAD}}, {{REPO}}, {{DISCORD}}, {{BUGS}} and
-     {{QOL}}, {{SIZES}} (the last tag, its release, its zips' names less the platform, the counts
+     footer and fills {{VERSION}}, {{RELEASE}}, {{DOWNLOAD}}, {{DISCORD}}, {{BUGS}} and
+     {{QOL}}, {{SIZES}}, {{HERO_CLASS}}, {{HERO_VIDEO}} (the last tag, its release, its zips' names less the platform, the counts
      from CHANGELOG.md, the release's files' sizes as JSON). -->
 <html><body>
-<section class="hero">
+<section class="hero{{HERO_CLASS}}">{{HERO_VIDEO}}
   <div class="wrap">
     <p class="eyebrow">The 1998 strategy classic</p>
     <h1>Deadlock II: Shrine Wars, <br>rebuilt for today's machines.</h1>
@@ -135,8 +135,8 @@
     <code>xattr -dr com.apple.quarantine .</code> once in OpenDeadlock's folder (the build is
     not notarized yet).</li>
   </ol>
-  <p class="dim">More in the <a href="{{REPO}}#readme">README</a>: building from source,
-  settings, network play and reporting a bug.</p>
+  <p class="dim">Every key and setting: <a href="controls.html">Controls</a>. Network play,
+  saves and reporting a bug: the <a href="faq.html">FAQ</a>.</p>
 </section>
 <script>
 // the download button names the visitor's system and goes straight to its zip (its size
@@ -163,6 +163,21 @@
   small.textContent = 'v{{VERSION}}' + (size ? ' \u00b7 ' + (size / 1e6).toFixed(1) + ' MB' : '');
   btn.append(small);
   document.getElementById('other').hidden = false;
+})();
+
+// the hero's video (the main menu, looping, muted): the sound button turns its sound on and
+// off; with reduced motion asked for, or data saving, it stays on its poster
+(() => {
+  const v = document.querySelector('.hero-bg video'), btn = document.querySelector('.hero-bg .sound');
+  if (!v) return;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection || {}).saveData;
+  if (still) { v.removeAttribute('autoplay'); v.pause(); v.preload = 'none'; btn.hidden = true; return; }
+  btn.addEventListener('click', () => {
+    v.muted = !v.muted;
+    if (!v.muted) { v.volume = 0.5; v.play(); }
+    btn.setAttribute('aria-pressed', String(!v.muted));
+    btn.querySelector('span').textContent = v.muted ? 'Sound off' : 'Sound on';
+  });
 })();
 
 // the relay's live counts (its /games), every 30 s; the dot goes grey when it is not reached

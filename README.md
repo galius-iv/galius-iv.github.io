@@ -6,6 +6,14 @@ screenshots), the changelog in short (each release as its Discord post: one line
 change), the full changelog (`changelog-details.html`, not in the top bar: the short
 one's lines link to it), and Games: the public relay's games, live (the page
 fetches the relay's `/games`, galius-iv/relay, every 30 s).
+Controls (`controls.html`) lists every key, from the checkout's `KEYS.md`, and every
+setting with its default, from its `PORT_SETTING` declarations (`tools/settings_table.py`),
+with a filter; a 404 page in the site's look; the footer has the credits and a link to the
+releases feed. No page links into the OpenDeadlock repository, which is private.
+
+The landing page can play a background video (the main menu, looping, muted, a button for
+its sound): put it at `src/video/mainmenu.webm` (or `.mp4`), or give `--hero-video FILE`.
+Without one, the hero is as before.
 
     python3 build.py                      # reads ../opendeadlock, writes dist/
     python3 -m http.server -d dist        # look at it

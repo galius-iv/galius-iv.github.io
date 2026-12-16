@@ -1,12 +1,12 @@
 <!doctype html>
 <!-- The FAQ's body, a template: build.py wraps it in the site's header and footer and fills
-     {{VERSION}}, {{RELEASE}}, {{REPO}} as for the landing page. The answers come from the
+     {{VERSION}}, {{RELEASE}}, {{DISCORD}} as for the landing page. The answers come from the
      OpenDeadlock README, CHANGELOG and NETWORK.md: keep them in step. -->
 <html><body>
 <main class="wrap doc faq">
 <h1>FAQ</h1>
-<p class="lead">Short answers to what players ask first. More in the
-<a href="{{REPO}}#readme">README</a>.</p>
+<p class="lead">Short answers to what players ask first. Every key and setting is on
+<a href="controls.html">Controls</a>; anything else, ask on <a href="{{DISCORD}}">Discord</a>.</p>
 
 <div class="section-title">Getting the game running</div>
 
@@ -108,7 +108,7 @@
   <p>In the game's Settings page, and in <code>opendeadlock.ini</code> beside the program.
   The first start writes that file with every setting listed and explained in a comment.
   The keys, the original's and the new ones, are in
-  <a href="{{REPO}}/blob/main/KEYS.md">KEYS.md</a>.</p>
+  <a href="controls.html#keys">Controls</a>.</p>
 </details>
 
 <details>
@@ -142,7 +142,7 @@
     attention.</li>
   </ul>
   <p>Every other key is described in the ini itself, and the key bindings are in
-  <a href="{{REPO}}/blob/main/KEYS.md">KEYS.md</a>.</p>
+  <a href="controls.html#keys">Controls</a>.</p>
 </details>
 
 <div class="section-title">Multiplayer</div>
@@ -177,8 +177,8 @@
   <p>Right after the problem, start the game once with <code>--report</code>
   (<code>./opendeadlock --report</code>, or <code>opendeadlock.exe --report</code> on
   Windows). It writes a <code>report-&hellip;.zip</code> with the logs, your settings and your
-  newest save, and quits. Attach it to an <a href="{{REPO}}/issues">issue</a> with what you
-  did, or post it on <a href="{{DISCORD}}">Discord</a>.</p>
+  newest save, and quits. Post it on <a href="{{DISCORD}}">Discord</a> with what you did
+  just before.</p>
 </details>
 
 <details>

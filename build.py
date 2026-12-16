@@ -45,9 +45,9 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(os.path.dirname(HERE), "opendeadlock")  # the checkout; --repo sets it
-REPO_URL = "https://github.com/galius-iv/opendeadlock"
-# the top bar's and footer's GitHub link: the organisation, public, with all its repositories
-ORG_URL = "https://github.com/galius-iv"
+# no GitHub link in the top bar or footer (GALI-415): the OpenDeadlock repository is private,
+# so a visitor found nothing there. Its files the pages used to link (README, KEYS.md, the
+# settings) are pages of the site now (controls.html, the FAQ)
 # the players' Discord server: finding games, questions, bugs
 DISCORD_URL = "https://discord.gg/XdEABUBC6Z"
 # The downloads: the release's files again, as a release of this repository, which is
@@ -72,12 +72,17 @@ PAGES = {
                 "change against the original Deadlock 2 and how it was checked."),
     "games": ("games.html", "OpenDeadlock's network games on the public relay, live: games "
               "waiting for players, games under way, and how to join."),
+    "controls": ("controls.html", "OpenDeadlock's keys and settings: every key of the original "
+                 "and the port's new ones, and every setting of opendeadlock.ini with its default."),
+    # GitHub Pages serves it for any address it has no file for (GALI-415)
+    "notfound": ("404.html", "This page is not here. OpenDeadlock: Deadlock 2 (1998) rebuilt "
+                 "from its own code."),
     "faq": ("faq.html", "Questions about OpenDeadlock: what you need, installing, network play, "
             "saves and reporting a bug."),
 }
 # The public relay (galius-iv/relay): its /games, JSON open to any page (CORS *), counts the
 # games and names those their hosts listed (net_public=1); games.html fetches it.
-HIDDEN_PAGES = {"details"}
+HIDDEN_PAGES = {"details", "notfound"}
 # the short changelog: the changes a release shows before "... and N more" (as the
 # Discord post cuts a long list)
 SHORT_MAX = 12
@@ -138,11 +143,21 @@ def inline(text):
     def link(m):
         label, url = m.group(1), m.group(2)
         if not re.match(r"[a-z]+:", url) and not url.startswith("#"):
-            url = "%s/blob/main/%s" % (REPO_URL, url)
+            # a file of the OpenDeadlock repository, which is private: the page that has it,
+            # else the words alone (a link there is a 404 for any visitor)
+            url = REPO_PAGES.get(url.split("#")[0])
+            if not url:
+                return label
         return '<a href="%s">%s</a>' % (html.escape(url), label)
 
     text = re.sub(r"(?<!!)\[([^\]]+)\]\(([^)\s]+)\)", link, text)
     return re.sub(r"\0(\d+)\0", lambda m: codes[int(m.group(1))], text)
+
+
+# the OpenDeadlock repository's files the site has a page for (inline() links there)
+REPO_PAGES = {"KEYS.md": "controls.html#keys", "docs/arch/settings.md": "controls.html#settings",
+              "opendeadlock.default.ini": "controls.html#settings", "NETWORK.md": "faq.html#online",
+              "README.md": "index.html"}
 
 
 IMAGE = re.compile(r"!\[([^\]]*)\]\(([^)\s]+)\)")
@@ -464,7 +479,7 @@ def page(title, active, body, version, extra_head="", key=None):
     nav = "".join('<a href="%s"%s>%s</a>' % (href, ' class="on"' if key == active else "", label)
                   for key, href, label in [("downloads", "downloads.html", "Downloads"),
                                            ("new", "whatsnew.html", "What's new"),
-                                           ("log", "changelog.html", "Changelog"),
+                                           ("controls", "controls.html", "Controls"),
                                            ("games", "games.html",
                                             'Online [<b class="n" id="nav-online">&ndash;</b>]'),
                                            ("faq", "faq.html", "FAQ")])
@@ -502,7 +517,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <header class="top"><div class="wrap">
   <a class="brand" href="index.html"><img src="img/icon-64.png" alt="">OpenDeadlock</a>
   <button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="nav"><i></i><i></i><i></i></button>
-  <nav id="nav">%(nav)s<a class="ext" href="%(discord)s">Discord<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7 9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a><a class="ext" href="%(repo)s">GitHub<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7 9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a></nav>
+  <nav id="nav">%(nav)s<a class="ext" href="%(discord)s">Discord<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7 9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a></nav>
 </div></header>
 <script>
 // the phone's menu: the button opens the top bar's links below it; a link, Esc or a click
@@ -532,15 +547,29 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   Deadlock 2. No game data is included: you need your own copy of Deadlock 2 (<a
   href="https://www.gog.com/game/deadlock_2_shrine_wars">GOG</a> or <a
   href="https://store.steampowered.com/app/328450">Steam</a>).</p>
-  <p class="dim">OpenDeadlock v%(version)s &middot; <a href="%(discord)s">Discord</a> &middot; <a href="%(repo)s">%(repo_short)s</a></p>
+  <div class="credits">
+    <p><strong>Credits and thanks.</strong> Deadlock II: Shrine Wars was made by
+    <strong>Cyberlore Studios</strong> and published by <strong>Accolade</strong> in 1998;
+    every rule, picture and sound you play is theirs. Thanks to the players who kept it alive
+    for 25 years on the Gallius IV forum, and to everyone on Discord who tests, reports bugs and
+    hosts games. OpenDeadlock is built on <a href="https://libsdl.org">SDL 3</a>,
+    <a href="https://github.com/richgel999/miniz">miniz</a>,
+    <a href="https://github.com/nothings/stb">stb_truetype</a> and
+    <a href="https://monocypher.org">Monocypher</a>, and set in
+    <a href="https://fonts.google.com/specimen/Rajdhani">Rajdhani</a> by the Indian Type
+    Foundry (SIL Open Font License).</p>
+  </div>
+  <p class="dim links">OpenDeadlock v%(version)s &middot; <a href="changelog.html">Changelog</a>
+  &middot; <a href="feed.xml" type="application/atom+xml">Subscribe to releases (RSS/Atom)</a>
+  &middot; <a href="%(discord)s">Discord</a></p>
 </div></footer>
 <script src="lightbox.js"></script>
 <script src="compare.js"></script>
 </body></html>
 """ % {"title": html.escape(title), "desc": html.escape(PAGES[key][1]),
        "url": SITE_URL + ("" if key == "home" else PAGES[key][0]), "site": SITE_URL,
-       "nav": nav, "relay": json.dumps(RELAY_GAMES), "body": body, "version": version, "repo": ORG_URL, "discord": DISCORD_URL,
-       "repo_short": ORG_URL.split("//")[1], "extra": extra_head}
+       "nav": nav, "relay": json.dumps(RELAY_GAMES), "body": body, "version": version, "discord": DISCORD_URL,
+       "extra": extra_head}
 
 
 def entry_title(entry):
@@ -606,6 +635,8 @@ def whatsnew(days, version, used):
 <p class="lead">What plays differently from the original Deadlock 2, release by release,
 newest first; the sidebar shows one part of the game alone. The
 <a href="changelog-details.html">full changelog</a> has the details.</p>
+<p class="subscribe"><a class="btn" href="feed.xml" type="application/atom+xml"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2a12 12 0 0 1 12 12M2 6.5A7.5 7.5 0 0 1 9.5 14" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="3" cy="13" r="1.6" fill="currentColor"/></svg>Subscribe</a>
+<span class="dim">to the releases: the feed (RSS/Atom) in your reader, or Discord's announcements.</span></p>
 <div class="items">%s</div>
 </div>
 </main>
@@ -678,6 +709,8 @@ def changelog(days, version):
 change. Each line links to its details in the <a href="changelog-details.html">full
 changelog</a>: why, how it was checked, before/after screenshots and the port's own fixes.
 <a href="whatsnew.html">What's new</a> has every change by where in the game.</p>
+<p class="subscribe"><a class="btn" href="feed.xml" type="application/atom+xml"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2a12 12 0 0 1 12 12M2 6.5A7.5 7.5 0 0 1 9.5 14" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="3" cy="13" r="1.6" fill="currentColor"/></svg>Subscribe</a>
+<span class="dim">to the releases: the feed (RSS/Atom) in your reader, or Discord's announcements.</span></p>
 %s
 </div>
 </main>""" % ("".join(toc), "\n".join(parts))
@@ -729,6 +762,174 @@ PLATFORMS = [
                              "your desktop's folder and file dialogs (xdg-desktop-portal or zenity); "
                              "without them, <code>gamedir=</code> in <code>opendeadlock.ini</code>"),
 ]
+
+
+NOT_FOUND = """<main class="wrap doc notfound">
+<p class="eyebrow">404</p>
+<h1>This territory is not on the map.</h1>
+<p class="lead">The page you asked for is not here: it may have moved, or the address has a
+typo. From here:</p>
+<div class="cta">
+  <a class="btn primary big" href="index.html">Home</a>
+  <a class="btn big" href="downloads.html">Downloads</a>
+  <a class="btn big" href="whatsnew.html">What's new</a>
+  <a class="btn big" href="faq.html">FAQ</a>
+</div>
+</main>"""
+
+
+# the settings' sections (the OpenDeadlock checkout's tools/settings_table.py SECTIONS), as
+# the Controls page names them; "test" is left out (the tests' and developers' own)
+SETTING_SECTIONS = [("window", "Window"), ("map", "World map"), ("modern", "Modern UI"),
+                    ("input", "Keys and mouse"), ("sound", "Sound"), ("network", "Network"),
+                    ("battle", "Battles"), ("game", "Game"), ("ai", "Computer players"),
+                    ("replays", "Replays"), ("info", "What the game tells you"),
+                    ("system", "System")]
+
+
+# the landing page's background video: the main menu, looping, muted until the visitor's
+# button turns its sound on (GALI-415). The first of these there is; none, no video
+HERO_VIDEO = next((p for p in (os.path.join(HERE, "src", "video", "mainmenu." + e) for e in ("webm", "mp4"))
+                   if os.path.isfile(p)), None)
+
+
+def hero_video(path, out):
+    """the landing page's HERO_CLASS and HERO_VIDEO: the video copied to dist/video/ and its
+    element, over the modern main menu's screenshot as its poster; nothing without one"""
+    shutil.rmtree(os.path.join(out, "video"), ignore_errors=True)
+    if not path or path == "none":
+        return {"HERO_CLASS": "", "HERO_VIDEO": ""}
+    if not os.path.isfile(path):
+        sys.exit("build.py: no hero video %s" % path)
+    os.makedirs(os.path.join(out, "video"))
+    ext = os.path.splitext(path)[1].lower()
+    shutil.copy(path, os.path.join(out, "video", "mainmenu" + ext))
+    return {"HERO_CLASS": " has-video", "HERO_VIDEO": """
+  <div class="hero-bg">
+    <video autoplay muted loop playsinline preload="auto" poster="img/modern-mainmenu.png"
+      aria-label="OpenDeadlock's main menu, moving">
+      <source src="video/mainmenu%s" type="video/%s">
+    </video>
+    <button class="sound" type="button" aria-pressed="false" title="The video's sound">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6 6 0 0 1 0 9" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span>Sound off</span>
+    </button>
+  </div>""" % (ext, "webm" if ext == ".webm" else "mp4")}
+
+
+def keys_table():
+    """KEYS.md's table: (where, key, what) rows, a blank where the row's above (shown blank)"""
+    rows = []
+    for line in open(os.path.join(ROOT, "KEYS.md"), encoding="utf-8"):
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if not line.startswith("|") or len(cells) != 3 or cells[0] == "where" or set(cells[1]) <= set("-"):
+            continue
+        rows.append(tuple(cells))
+    return rows
+
+
+def settings_decls():
+    """the OpenDeadlock checkout's PORT_SETTING declarations (its tools/settings_table.py), or
+    None for a checkout without it"""
+    tool = os.path.join(ROOT, "tools", "settings_table.py")
+    if not os.path.isfile(tool):
+        return None
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("settings_table", tool)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return [dict(d, desc=mod.unescape(d["desc"])) for d in mod.declarations()]
+
+
+def controls(version):
+    """The keys (KEYS.md) and the settings (the declarations, as opendeadlock.ini lists
+    them), with a filter: what was the OpenDeadlock repository's KEYS.md and settings table,
+    which no visitor can open (GALI-415)."""
+    krows, last = [], ""
+    for where, key, what in keys_table():
+        last = where or last
+        krows.append('<tr%s data-where="%s"><td>%s</td><td class="k">%s</td><td>%s</td></tr>'
+                     % (' class="new"' if "**" in key else "", html.escape(last.lower()),
+                        inline(where), inline(key), inline(what)))
+    decls = settings_decls()
+    if decls is None:
+        print("build.py: no tools/settings_table.py in the checkout: the Controls page lists no settings",
+              file=sys.stderr)
+        decls = []
+    secs, toc = [], []
+    for sec, label in SETTING_SECTIONS:
+        ds = [d for d in decls if d["section"] == sec]
+        if not ds:
+            continue
+        toc.append('<a href="#s-%s">%s</a>' % (sec, html.escape(label)))
+        rows = []
+        for d in ds:
+            default = d["default"] if d["default"] is not None else ""
+            rule = "PS_NEXT_GAME" in d["flags"]
+            rows.append('<tr><td class="k"><code>%s</code>%s</td><td><code>%s</code></td><td>%s</td></tr>'
+                        % (html.escape(d["key"]),
+                           ' <span class="chip k-feature" title="A rule of the game: kept in its '
+                           'saves, and the host\'s in a network game">rule</span>' if rule else "",
+                           html.escape(default) if default != "" else "&ndash;",
+                           html.escape(d["desc"])))
+        secs.append('<h3 id="s-%s">%s</h3>\n<table class="ctl set"><thead><tr><th>Setting</th>'
+                    '<th>Default</th><th>What it does</th></tr></thead><tbody>\n%s\n</tbody></table>'
+                    % (sec, html.escape(label), "\n".join(rows)))
+    return """<main class="wrap doc controls">
+<h1>Controls and settings</h1>
+<p class="lead">Every key of Deadlock 2 and the ones OpenDeadlock adds, and every setting
+with its default. Nothing here needs changing to play: the defaults are the original game
+with the port's fixes.</p>
+<div class="filters"><input id="find" type="search" placeholder="Find a key or setting (e.g. zoom, save, F11)"
+aria-label="Find a key or setting"> <a class="chip" href="#keys">Keys</a> <a class="chip" href="#settings">Settings</a></div>
+
+<h2 id="keys">Keys</h2>
+<p>The original's keys are unchanged; the <strong>bold</strong> ones are OpenDeadlock's. Any key can be moved: a line
+<code>key.F6=E</code> in <code>opendeadlock.ini</code> makes E do what F6 does (letters, digits,
+F1..F12, Esc, Enter, Space, Tab, the arrows, Home, End, PageUp, PageDown, Insert, Delete).</p>
+<table class="ctl keys"><thead><tr><th>Where</th><th>Key</th><th>What</th></tr></thead><tbody>
+%(keys)s
+</tbody></table>
+
+<h2 id="settings">Settings</h2>
+<p>Three ways to change a setting:</p>
+<ul>
+  <li><strong>In the game</strong>: the Settings page has the ones players change most.</li>
+  <li><strong>In <code>opendeadlock.ini</code></strong>, beside the program: the first start
+  writes it with every setting below as a comment; remove the <code>;</code> in front of a line and
+  change its value. A switch is on for <code>1</code> and off for <code>0</code>.</li>
+  <li><strong>While playing</strong>, in the console: <code>set KEY VALUE</code> for this session,
+  then <code>save</code> to keep it in the ini.</li>
+</ul>
+<p>Settings marked <span class="chip k-feature">rule</span> change how the game plays: each
+game keeps the values it started with in its saves, and in a network game the host's apply.
+Which ones are worth knowing: <a href="faq.html">the FAQ</a>.</p>
+<nav class="toc inline">%(toc)s</nav>
+%(secs)s
+<p class="dim empty-find" id="nofind" hidden>Nothing matches.</p>
+</main>
+<script>
+// the filter: rows whose text has every word typed; a heading whose table has none hides
+(() => {
+  const input = document.getElementById('find'), none = document.getElementById('nofind');
+  const tables = [...document.querySelectorAll('table.ctl')];
+  input.addEventListener('input', () => {
+    const words = input.value.toLowerCase().split(/\\s+/).filter(Boolean);
+    let shown = 0;
+    tables.forEach(t => {
+      let n = 0;
+      t.querySelectorAll('tbody tr').forEach(tr => {
+        const text = (tr.dataset.where || '') + ' ' + tr.textContent.toLowerCase();  // a blank Where is the row's above
+        const ok = words.every(w => text.includes(w));
+        tr.hidden = !ok; n += ok;
+      });
+      t.hidden = !n; shown += n;
+      const h = t.previousElementSibling;
+      if (h && h.tagName === 'H3') h.hidden = !n;
+    });
+    none.hidden = shown > 0;
+  });
+})();
+</script>""" % {"keys": "\n".join(krows), "toc": "".join(toc), "secs": "\n".join(secs)}
 
 
 @functools.lru_cache(None)
@@ -808,8 +1009,17 @@ the others are only counted.</p>
 <div class="section-title">Waiting for players</div>
 <ul class="games" id="lobbies"><li class="empty busy">Loading&hellip;</li></ul>
 <p class="dim join">Join with the game's code: F2 on the Join a Game screen, or
-<code>--join CODE</code> on the command line. All players need the same version.
-Looking for players? Ask on <a href="%(discord)s">Discord</a>.</p>
+<code>--join CODE</code> on the command line. All players need the same version.</p>
+<div class="schedule">
+  <div>
+    <h2>Nobody here yet? Schedule a game</h2>
+    <p>Most games are arranged ahead on Discord: post a time (with your time zone), the
+    map size, how many players and whether computer players fill the empty seats. At that
+    time, host it (Multiplayer, then Host a game) and post its six-letter code there; it
+    shows on this page too.</p>
+  </div>
+  <a class="btn primary" href="%(discord)s">Schedule on Discord</a>
+</div>
 <div class="section-title">Under way</div>
 <ul class="games" id="playing"><li class="empty busy">Loading&hellip;</li></ul>
 <div class="section-title">Played</div>
@@ -856,7 +1066,7 @@ async function load() {
         code.classList.add('copied'); setTimeout(() => code.classList.remove('copied'), 1200); });
       meta.append(code);
       return game(l.name, meta);
-    }, 'No listed game is waiting for players.');
+    }, 'No listed game is waiting for players. Schedule one below.');
     list(document.getElementById('playing'), g.playing,
       p => game(p.name, el('span', 'meta', p.players + ' players \u00b7 ' + (p.release ? p.release + ' \u00b7 ' : '') + p.minutes + ' min')),
       'No listed game is under way.');
@@ -894,6 +1104,9 @@ def main():
     ap.add_argument("--version", help="the release the download button names (default: the last tag)")
     ap.add_argument("--publish", action="store_true",
                     help="then push the built pages to this repository's gh-pages branch (GitHub Pages)")
+    ap.add_argument("--hero-video", default=HERO_VIDEO,
+                    help="the landing page's background video, a .webm or .mp4 (default "
+                         "src/video/mainmenu.webm or .mp4 where there is one; none: the hero as before)")
     args = ap.parse_args()
     ROOT = os.path.abspath(args.repo)
     if not os.path.isfile(os.path.join(ROOT, "CHANGELOG.md")):
@@ -914,14 +1127,21 @@ def main():
              "changelog.html": changelog(days, version),
              "changelog-details.html": changelog_details(intro, days, version, used),
              "games.html": games(version),
-             "downloads.html": downloads(version)}
+             "downloads.html": downloads(version),
+             "controls.html": page("Controls and settings - OpenDeadlock", "controls",
+                                   controls(version), version),
+             # any address GitHub Pages has no file for, at any depth: <base> keeps the
+             # stylesheet's, pictures' and links' addresses the site's root
+             "404.html": page("Page not found - OpenDeadlock", "notfound", NOT_FOUND, version,
+                              extra_head='\n<base href="/">\n<meta name="robots" content="noindex">')}
 
-    fields = {"VERSION": version, "REPO": REPO_URL, "DISCORD": DISCORD_URL,
+    fields = {"VERSION": version, "DISCORD": DISCORD_URL,
               "RELEASE": "%s/releases/tag/v%s" % (DL_URL, version),
               "DOWNLOAD": "%s/releases/download/v%s/opendeadlock-%s" % (DL_URL, version, version),
               "SIZES": html.escape(json.dumps(release_info(version)[0])),
               "BUGS": str(counts["game"]),
               "QOL": str(counts["feature"] + counts["qol"])}
+    fields.update(hero_video(args.hero_video, args.out))
     for name, key, title in [("index.html", "home", "OpenDeadlock - Deadlock 2: Shrine Wars, rebuilt for today"),
                              ("faq.html", "faq", "FAQ - OpenDeadlock")]:
         text = open(os.path.join(HERE, "src", name), encoding="utf-8").read()
@@ -1094,6 +1314,7 @@ Key facts:
 - [Downloads](%(site)sdownloads.html): every system's build of the last release
 - [What's new](%(site)swhatsnew.html): every change a player notices, with before/after screenshots
 - [Changelog](%(site)schangelog.html): each release, one line a change ([Atom feed](%(site)sfeed.xml))
+- [Controls](%(site)scontrols.html): every key, and every setting with its default
 - [FAQ](%(site)sfaq.html): installing, settings, saves, multiplayer, reporting a bug
 - [Online games](%(site)sgames.html): the public relay's games, live
 
