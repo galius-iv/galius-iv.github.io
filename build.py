@@ -816,7 +816,7 @@ page's address, after <code>?c=</code>.</p></noscript>
   <em>Join a game</em>.</li>
   <li>On the Join a Game screen press <kbd>F2</kbd> (<em>Join by code</em>) and paste the code.
   The game finds the host through the relay: nothing to set up, no port to open.</li>
-  <li>Or start it from a command line: <code id="join-cmd">opendeadlock --join CODE</code>.</li>
+  <li>Or start it from a command line: <code id="join-cmd">DEADLOCK --join CODE</code>.</li>
 </ol>
 <p class="dim">You and the host need the same version of OpenDeadlock. A game takes no new
 players once it has started, nor once it is full: the game says so if the code no longer
@@ -839,7 +839,7 @@ works.</p>
   document.title = 'Join game ' + code + ' - OpenDeadlock';
   document.getElementById('join-title').textContent = 'Join game ' + code;
   document.getElementById('join-code').textContent = code;
-  document.getElementById('join-cmd').textContent = 'opendeadlock --join ' + code;
+  document.getElementById('join-cmd').textContent = 'DEADLOCK --join ' + code;
   document.getElementById('join-box').hidden = false;
   const copy = document.getElementById('join-copy');
   copy.addEventListener('click', () => {
