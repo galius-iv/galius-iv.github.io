@@ -53,5 +53,14 @@ in the first release (found before anyone played one); the full changelog has ev
 The short changelog lists each release's entries by title, the port's own fixes only
 counted, and cuts a long release at `SHORT_MAX` ("... and N more", as the Discord post).
 
+The join page, **`join/?c=CODE`** (`JOIN` in build.py, GALI-441), is where the Join game button
+of a host's Discord status leads (OpenDeadlock's `platform/presence.h`, `PRESENCE_JOIN_URL`,
+GALI-439): the code large, a Copy button, and how to join (F2 on the Join a Game screen, or
+`--join CODE`). The URL form is a query, not `/join/CODE`: GitHub Pages has no routes, and a path
+would come through the 404 page with a 404 status. Keep the two in step if either changes. The
+code is checked against the relay's alphabet and only ever put in as text; the page asks nothing
+of the relay. It is not in the top bar or the sitemap (`noindex`). A place for the one-click
+"Open in OpenDeadlock" (`opendeadlock://join/CODE`, GALI-443) is in it, hidden.
+
 The page links to [OpenDeadlock's Discord](https://discord.gg/XdEABUBC6Z) (`DISCORD_URL` in build.py): the
 landing page's button, the footer and the FAQ.
