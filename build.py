@@ -79,10 +79,13 @@ PAGES = {
                  "from its own code."),
     "faq": ("faq.html", "Questions about OpenDeadlock: what you need, installing, network play, "
             "saves and reporting a bug."),
+    # the game's Discord status links here: join/?c=CODE (GALI-439, GALI-441)
+    "join": ("join/", "Join a network game of OpenDeadlock by its code: copy it, then paste it "
+             "on the Join a Game screen."),
 }
 # The public relay (galius-iv/relay): its /games, JSON open to any page (CORS *), counts the
 # games and names those their hosts listed (net_public=1); games.html fetches it.
-HIDDEN_PAGES = {"details", "notfound"}
+HIDDEN_PAGES = {"details", "notfound", "join"}
 # the short changelog: the changes a release shows before "... and N more" (as the
 # Discord post cuts a long list)
 SHORT_MAX = 12
@@ -474,8 +477,15 @@ def _images(entry):
 # ---------------------------------------------------------------- pages
 
 def page(title, active, body, version, extra_head="", key=None):
-    """A page; active is the top bar's link lit, key (default active) the PAGES entry."""
+    """A page; active is the top bar's link lit, key (default active) the PAGES entry. A <base>
+    in extra_head goes first in the head: a browser resolves the stylesheet's and icons'
+    addresses as it reaches them, so a <base> after them leaves them the page's folder's (the
+    404 page at a nested address, join/)."""
     key = key or active
+    base = re.search(r'\s*<base [^>]*>', extra_head)
+    if base:
+        extra_head = extra_head.replace(base.group(0), "")
+        base = base.group(0).strip()
     nav = "".join('<a href="%s"%s>%s</a>' % (href, ' class="on"' if key == active else "", label)
                   for key, href, label in [("downloads", "downloads.html", "Downloads"),
                                            ("new", "whatsnew.html", "What's new"),
@@ -484,7 +494,7 @@ def page(title, active, body, version, extra_head="", key=None):
                                             'Online [<b class="n" id="nav-online">&ndash;</b>]'),
                                            ("faq", "faq.html", "FAQ")])
     return """<!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">%(base)s
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>%(title)s</title>
 <meta name="description" content="%(desc)s">
@@ -569,7 +579,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 """ % {"title": html.escape(title), "desc": html.escape(PAGES[key][1]),
        "url": SITE_URL + ("" if key == "home" else PAGES[key][0]), "site": SITE_URL,
        "nav": nav, "relay": json.dumps(RELAY_GAMES), "body": body, "version": version, "discord": DISCORD_URL,
-       "extra": extra_head}
+       "extra": extra_head, "base": "\n" + base if base else ""}
 
 
 def entry_title(entry):
@@ -776,6 +786,75 @@ typo. From here:</p>
   <a class="btn big" href="faq.html">FAQ</a>
 </div>
 </main>"""
+
+
+# The join page (GALI-441): join/?c=CODE, where the Join game button of a host's Discord status
+# leads (OpenDeadlock's platform/presence.h, PRESENCE_JOIN_URL; GALI-439). A query, not
+# /join/CODE: GitHub Pages has no routes, and a path would come through the 404 page with a 404
+# status. The code is checked against the relay's alphabet (net.c's is_code: six of
+# 23456789ABCDEFGHJKLMNPQRSTUVWXYZ; case, spaces and dashes do not matter) and only ever put in
+# as text. Nothing is asked of the relay: the game says whether the code still works. Without
+# JavaScript the code is still in the address, and the page says where.
+JOIN = """<main class="wrap doc joinpage">
+<p class="eyebrow">Network game</p>
+<h1 id="join-title">Join a game of OpenDeadlock</h1>
+<div class="joincode" id="join-box" hidden>
+  <span class="dim">The game's code</span>
+  <b id="join-code"></b>
+  <button class="btn primary" id="join-copy" type="button">Copy the code</button>
+  <!-- the one-click "Open in OpenDeadlock" (opendeadlock://join/CODE) goes here once the game
+       registers that link type (GALI-443): until then, the code is copied and pasted -->
+  <a class="btn" id="join-open" hidden>Open in OpenDeadlock</a>
+</div>
+<p class="lead bad" id="join-bad" hidden>This is not a game's code. A code is six letters and
+digits, such as <code>K7Q4MD</code>: ask the host for it again.</p>
+<noscript><p class="lead">The game's code is the six letters and digits at the end of this
+page's address, after <code>?c=</code>.</p></noscript>
+<h2>How to join</h2>
+<ol class="steps">
+  <li>Start OpenDeadlock and choose <em>Multiplayer</em>, then <em>TCP/IP</em> and
+  <em>Join a game</em>.</li>
+  <li>On the Join a Game screen press <kbd>F2</kbd> (<em>Join by code</em>) and paste the code.
+  The game finds the host through the relay: nothing to set up, no port to open.</li>
+  <li>Or start it from a command line: <code id="join-cmd">DEADLOCK --join CODE</code>.</li>
+</ol>
+<p class="dim">You and the host need the same version of OpenDeadlock. A game takes no new
+players once it has started, nor once it is full: the game says so if the code no longer
+works.</p>
+<div class="cta">
+  <a class="btn primary big" href="downloads.html">Get OpenDeadlock</a>
+  <a class="btn big" href="games.html">Other games waiting</a>
+  <a class="btn big" href="%(discord)s">Discord</a>
+</div>
+<p class="dim">You need your own copy of Deadlock 2 (GOG or Steam) to play.</p>
+</main>
+<script>
+(() => {
+  const ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  const raw = new URLSearchParams(location.search).get('c') || '';
+  const code = raw.toUpperCase().replace(/[\\s-]/g, '');
+  const ok = code.length === 6 && [...code].every((ch) => ALPHABET.includes(ch));
+  if (!raw) return;                         // no code given: the steps alone
+  if (!ok) { document.getElementById('join-bad').hidden = false; return; }
+  document.title = 'Join game ' + code + ' - OpenDeadlock';
+  document.getElementById('join-title').textContent = 'Join game ' + code;
+  document.getElementById('join-code').textContent = code;
+  document.getElementById('join-cmd').textContent = 'DEADLOCK --join ' + code;
+  document.getElementById('join-box').hidden = false;
+  const copy = document.getElementById('join-copy');
+  copy.addEventListener('click', () => {
+    const done = () => { copy.textContent = 'Copied'; setTimeout(() => { copy.textContent = 'Copy the code'; }, 1500); };
+    if (navigator.clipboard) navigator.clipboard.writeText(code).then(done, () => select());
+    else select();
+  });
+  // no clipboard (an old browser, a page not over https): the code selected for Ctrl+C
+  function select() {
+    const r = document.createRange();
+    r.selectNodeContents(document.getElementById('join-code'));
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+  }
+})();
+</script>"""
 
 
 # the settings' sections (the OpenDeadlock checkout's tools/settings_table.py SECTIONS), as
@@ -1133,7 +1212,10 @@ def main():
              # any address GitHub Pages has no file for, at any depth: <base> keeps the
              # stylesheet's, pictures' and links' addresses the site's root
              "404.html": page("Page not found - OpenDeadlock", "notfound", NOT_FOUND, version,
-                              extra_head='\n<base href="/">\n<meta name="robots" content="noindex">')}
+                              extra_head='\n<base href="/">\n<meta name="robots" content="noindex">'),
+             # one folder down: <base> keeps the addresses the site's root, as the 404 page's
+             "join/index.html": page("Join a game - OpenDeadlock", "join", JOIN % {"discord": DISCORD_URL},
+                                     version, extra_head='\n<base href="/">\n<meta name="robots" content="noindex">')}
 
     fields = {"VERSION": version, "DISCORD": DISCORD_URL,
               "RELEASE": "%s/releases/tag/v%s" % (DL_URL, version),
@@ -1178,6 +1260,7 @@ def main():
         f.write(llms(version, counts))
     swap = webp(os.path.join(args.out, "img"))
     for name, text in pages.items():
+        os.makedirs(os.path.dirname(os.path.join(args.out, name)), exist_ok=True)
         with open(os.path.join(args.out, name), "w", encoding="utf-8") as f:
             f.write(sized(text, os.path.join(args.out, "img"), swap))
     released = tag_date("v" + version)  # the pages change with a release: the sitemap's lastmod

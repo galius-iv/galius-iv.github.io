@@ -531,6 +531,15 @@ table.set td:nth-child(2) { width: 6rem; }
   table.set td.k { white-space: normal; }
 }
 .notfound { min-height: 50vh; }
+/* the join page (join/?c=CODE, GALI-441): the code large, Copy beside it */
+.joincode { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; margin: 1.2rem 0 1.6rem;
+  padding: 1rem 1.2rem; background: var(--steel-1); border: 1px solid var(--edge); border-radius: var(--r); }
+.joincode[hidden], .joinpage [hidden] { display: none; }
+.joincode .dim { flex-basis: 100%; font-size: .85rem; }
+.joincode b { font: 700 2.6rem/1.1 var(--mono); letter-spacing: .18em; color: var(--green); user-select: all; }
+.joinpage .bad { color: var(--red); }
+.joinpage .steps li { margin: .35rem 0; }
+@media (max-width: 600px) { .joincode b { font-size: 2rem; } }
 
 /* the landing page's background video (GALI-415): the main menu behind the hero's text,
    darkened toward the text's side so it reads; the sound button bottom right */
