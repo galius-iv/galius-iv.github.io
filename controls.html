@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controls and settings - OpenDeadlock</title>
+<meta name="description" content="OpenDeadlock&#x27;s keys and settings: every key of the original and the port&#x27;s new ones, and every setting of opendeadlock.ini with its default.">
+<link rel="canonical" href="https://galius-iv.github.io/controls.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenDeadlock">
+<meta property="og:title" content="Controls and settings - OpenDeadlock">
+<meta property="og:description" content="OpenDeadlock&#x27;s keys and settings: every key of the original and the port&#x27;s new ones, and every setting of opendeadlock.ini with its default.">
+<meta property="og:url" content="https://galius-iv.github.io/controls.html">
+<meta property="og:image" content="https://galius-iv.github.io/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="OpenDeadlock: Deadlock 2's world map in the modern interface">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07090d">
+<link rel="icon" href="img/icon-64.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="alternate" type="application/atom+xml" title="OpenDeadlock releases" href="feed.xml">
+<link rel="stylesheet" href="style.css">
+<!-- Google Tag Manager: the {'gtm.start', event: 'gtm.js'} push is what fires the container's
+     triggers (Initialization / Page View); loading gtm.js without it sends GA nothing -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-NRDTCGKT');</script>
+</head><body>
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NRDTCGKT"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html"><img src="img/icon-64.png" alt="" width="64" height="64">OpenDeadlock</a>
+  <button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="nav"><i></i><i></i><i></i></button>
+  <nav id="nav"><a href="downloads.html">Downloads</a><a href="whatsnew.html">What's new</a><a href="controls.html" class="on">Controls</a><a href="games.html">Online [<b class="n" id="nav-online">&ndash;</b>]</a><a href="faq.html">FAQ</a><a class="ext" href="https://discord.gg/XdEABUBC6Z">Discord<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7 9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a></nav>
+</div></header>
+<script>
+// the phone's menu: the button opens the top bar's links below it; a link, Esc or a click
+// outside closes them
+(() => {
+  const top = document.querySelector('.top'), btn = top.querySelector('.menu');
+  const set = (open) => { top.classList.toggle('open', open); btn.setAttribute('aria-expanded', open); };
+  btn.addEventListener('click', () => set(!top.classList.contains('open')));
+  top.querySelectorAll('nav a').forEach((a) => a.addEventListener('click', () => set(false)));
+  document.addEventListener('click', (e) => { if (!top.contains(e.target)) set(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+})();
+// the top bar's Online count: the games on the public relay right now (waiting + under way),
+// from its /games every 30 s; a dash when the relay is not reached
+(() => {
+  const n = document.getElementById('nav-online');
+  const load = () => fetch("https://opendeadlock-relay.fly.dev/games", { cache: 'no-store' }).then(r => r.json()).then(g => {
+    n.textContent = (g.now.lobbies ?? 0) + (g.now.playing ?? 0);
+  }).catch(() => { n.textContent = '–'; });
+  load();
+  setInterval(() => { if (!document.hidden) load(); }, 30000);
+})();
+</script>
+<main class="wrap doc controls">
+<h1>Controls and settings</h1>
+<p class="lead">Every key of Deadlock 2 and the ones OpenDeadlock adds, and every setting
+with its default. Nothing here needs changing to play: the defaults are the original game
+with the port's fixes.</p>
+<div class="filters"><input id="find" type="search" placeholder="Find a key or setting (e.g. zoom, save, F11)"
+aria-label="Find a key or setting"> <a class="chip" href="#keys">Keys</a> <a class="chip" href="#settings">Settings</a></div>
+
+<h2 id="keys">Keys</h2>
+<p>The original's keys are unchanged; the <strong>bold</strong> ones are OpenDeadlock's. Any key can be moved: a line
+<code>key.F6=E</code> in <code>opendeadlock.ini</code> makes E do what F6 does (letters, digits,
+F1..F12, Esc, Enter, Space, Tab, the arrows, Home, End, PageUp, PageDown, Insert, Delete).</p>
+<table class="ctl keys"><thead><tr><th>Where</th><th>Key</th><th>What</th></tr></thead><tbody>
+<tr data-where="playing"><td>playing</td><td class="k">Enter</td><td>End Turn</td></tr>
+<tr data-where="playing"><td></td><td class="k">F1 / F2 / F3</td><td>Help / Options / Scenario Status</td></tr>
+<tr data-where="playing"><td></td><td class="k">F4 / F5 / F6</td><td>Build / Alliances / Event Log</td></tr>
+<tr data-where="playing"><td></td><td class="k">F7 / F8 / F9</td><td>Research / Chat / Taxes</td></tr>
+<tr data-where="playing"><td></td><td class="k">F10 / F11</td><td>Morale Change / Black Market</td></tr>
+<tr data-where="playing"><td></td><td class="k">F12</td><td>Colony Assistant</td></tr>
+<tr data-where="playing"><td></td><td class="k">S</td><td>View Armies</td></tr>
+<tr data-where="playing"><td></td><td class="k">Space</td><td>unit table</td></tr>
+<tr data-where="playing"><td></td><td class="k">Home / End</td><td>Settlement or Colony / Unit or Resources tab</td></tr>
+<tr data-where="playing"><td></td><td class="k">Insert, Shift+Insert</td><td>next / previous resource view</td></tr>
+<tr data-where="playing"><td></td><td class="k">Delete</td><td>Destroy</td></tr>
+<tr data-where="playing"><td></td><td class="k">Tab, Shift+Tab</td><td>next / previous territory</td></tr>
+<tr class="new" data-where="playing"><td></td><td class="k"><strong>Ctrl+Tab</strong></td><td>next colony needing attention (idle workers with work, workers on an empty unit queue, a shortage)</td></tr>
+<tr data-where="playing"><td></td><td class="k">arrow keys</td><td>scroll the map; <strong>held, it scrolls for as long as they are held</strong> (the zoomed 3D map, <code>mapzoom</code>)</td></tr>
+<tr class="new" data-where="playing"><td></td><td class="k"><strong>W, A, S, D</strong></td><td>with <code>wasd=1</code>, scroll the zoomed 3D map as the arrow keys do (S is View Armies otherwise)</td></tr>
+<tr data-where="playing"><td></td><td class="k">numpad + / -</td><td>into a territory / back out</td></tr>
+<tr data-where="playing"><td></td><td class="k">Ctrl+S, Ctrl+L, Ctrl+N</td><td>save, load, quit</td></tr>
+<tr data-where="playing"><td></td><td class="k">Ctrl+F12</td><td>cheat prompt, single player outside a campaign</td></tr>
+<tr data-where="playing"><td></td><td class="k">Ctrl+F1 .. F8</td><td>editor only (<code>README.TXT</code> of the game)</td></tr>
+<tr class="new" data-where="playing"><td></td><td class="k"><strong>Ctrl+1 .. Ctrl+5</strong></td><td>network game: send a random canned chat line to every other human player (insult, threat, brag, complaint, praise)</td></tr>
+<tr class="new" data-where="playing"><td></td><td class="k"><strong>Shift+F5, Shift+F9</strong></td><td>quick save, quick load (<code>saves\QUICK.SAV</code>; not in a network game)</td></tr>
+<tr class="new" data-where="main menu"><td>main menu</td><td class="k"><strong>Shift+F9</strong></td><td>Continue: load the newest of the last autosave and the quick save</td></tr>
+<tr class="new" data-where="main menu"><td>main menu</td><td class="k"><strong>Ctrl+L</strong></td><td>Load Game (the shortcut the game's data got wrong)</td></tr>
+<tr class="new" data-where="building panel, event log, colony assistant, scenario status, tech details, continue text, high scores"><td>building panel, event log, Colony Assistant, Scenario Status, tech details, Continue text, High Scores</td><td class="k"><strong>Esc</strong></td><td>Done / OK</td></tr>
+<tr class="new" data-where="battle replay"><td>battle replay</td><td class="k"><strong>PgUp, PgDn, Home, End, P</strong></td><td>previous, next, restart, fast-forward, pause</td></tr>
+<tr class="new" data-where="replay viewer (world map)"><td>replay viewer (world map)</td><td class="k"><strong>PgUp, PgDn, Home, End, Space, Esc</strong></td><td>previous, next, first, last step, play/pause; the game menu (Exit Scenario leaves)</td></tr>
+<tr class="new" data-where="black market"><td>Black Market</td><td class="k"><strong>F11</strong></td><td>Done</td></tr>
+<tr class="new" data-where="event log, join a game, unit list"><td>event log, Join a Game, unit list</td><td class="k"><strong>PgUp, PgDn, Home, End, a row's first letter</strong> (and the arrows, not on the event log)</td><td>work in the list as soon as the screen opens</td></tr>
+<tr class="new" data-where="load screen"><td>load screen</td><td class="k"><strong>Delete</strong></td><td>delete the selected file (asks first)</td></tr>
+<tr class="new" data-where="colony assistant, unit table"><td>Colony Assistant, unit table</td><td class="k"><strong>Tab, Shift+Tab</strong></td><td>next / previous territory</td></tr>
+<tr class="new" data-where="unit table"><td>unit table</td><td class="k"><strong>Ctrl+A</strong></td><td>select all</td></tr>
+<tr class="new" data-where="unit list (adding to a queue)"><td>unit list (adding to a queue)</td><td class="k"><strong>Shift+Select</strong></td><td>queue five of the unit (fewer if the territory refuses one)</td></tr>
+<tr class="new" data-where="placing a building"><td>placing a building</td><td class="k"><strong>Shift + drop</strong></td><td>keep placing the same building; right-click ends it</td></tr>
+<tr class="new" data-where="placing a building"><td>placing a building</td><td class="k"><strong>Insert, Shift+Insert</strong></td><td>next / previous resource view, the building kept in hand (the floor's figures in place of the building's)</td></tr>
+<tr class="new" data-where="event log"><td>event log</td><td class="k"><strong>double-click</strong></td><td>go to the event's territory</td></tr>
+<tr class="new" data-where="join a game"><td>Join a Game</td><td class="k"><strong>F2</strong></td><td>type the host's address (a name, IPv4, or IPv6: <code>2001:db8::1</code>, <code>[2001:db8::1]:47624</code>)</td></tr>
+<tr class="new" data-where="world screen, lists"><td>world screen, lists</td><td class="k"><strong>mouse wheel</strong></td><td>scroll the list under the pointer (its selection stays); over the 3D map, zoom it about the pointer (<code>mapzoom</code>; with <code>mapzoom=0</code>, scroll it)</td></tr>
+<tr class="new" data-where="world screen"><td>world screen</td><td class="k"><strong>+ / -</strong> (main keyboard), <strong>pinch</strong></td><td>zoom the 3D map in and out (<code>mapzoom</code>); two fingers on a touch screen zoom and drag it</td></tr>
+<tr class="new" data-where="any time"><td>any time</td><td class="k"><strong>PrintScreen, Cmd+Shift+S</strong></td><td>screenshot, a PNG in <code>screenshots/</code> (Cmd+Shift+S for a Mac keyboard, which has no PrintScreen)</td></tr>
+<tr class="new" data-where="any time"><td>any time</td><td class="k"><strong>Alt+Enter, Cmd+F</strong></td><td>window / full screen</td></tr>
+<tr class="new" data-where="a text field"><td>a text field</td><td class="k"><strong>Ctrl+V, Cmd+V</strong></td><td>paste (what the field accepts, up to its length)</td></tr>
+<tr class="new" data-where="macos"><td>macOS</td><td class="k"><strong>Cmd + any other key</strong></td><td>nothing in the game (Cmd+H, Cmd+M, Cmd+Q do what macOS does; the game no longer sees H, M, Q)</td></tr>
+</tbody></table>
+
+<h2 id="settings">Settings</h2>
+<p>Three ways to change a setting:</p>
+<ul>
+  <li><strong>In the game</strong>: the Settings page has the ones players change most.</li>
+  <li><strong>In <code>opendeadlock.ini</code></strong>, beside the program: the first start
+  writes it with every setting below as a comment; remove the <code>;</code> in front of a line and
+  change its value. A switch is on for <code>1</code> and off for <code>0</code>.</li>
+  <li><strong>While playing</strong>, in the console: <code>set KEY VALUE</code> for this session,
+  then <code>save</code> to keep it in the ini.</li>
+</ul>
+<p>Settings marked <span class="chip k-feature">rule</span> change how the game plays: each
+game keeps the values it started with in its saves, and in a network game the host's apply.
+Which ones are worth knowing: <a href="faq.html">the FAQ</a>.</p>
+<nav class="toc inline"><a href="#s-window">Window</a><a href="#s-map">World map</a><a href="#s-modern">Modern UI</a><a href="#s-input">Keys and mouse</a><a href="#s-sound">Sound</a><a href="#s-network">Network</a><a href="#s-battle">Battles</a><a href="#s-game">Game</a><a href="#s-ai">Computer players</a><a href="#s-replays">Replays</a><a href="#s-info">What the game tells you</a><a href="#s-system">System</a></nav>
+<h3 id="s-window">Window</h3>
+<table class="ctl set"><thead><tr><th>Setting</th><th>Default</th><th>What it does</th></tr></thead><tbody>
+<tr><td class="k"><code>scale</code></td><td><code>&ndash;</code></td><td>window size in multiples of 640x480; by default the window opens maximized</td></tr>
+<tr><td class="k"><code>fullscreen</code></td><td><code>0</code></td><td>start on the whole display (Alt+Enter, or Cmd+F on macOS, switches while playing)</td></tr>
+<tr><td class="k"><code>rememberwindow</code></td><td><code>1</code></td><td>the window opens where it was last time, at the size it had, on the whole display or maximized if it was (kept in opendeadlock.window): on by default; 0 always as scale and fullscreen say. A scale or fullscreen setting changed since wins</td></tr>
+<tr><td class="k"><code>intscale</code></td><td><code>0</code></td><td>scale by whole multiples only: every pixel the same size, a wider border</td></tr>
+<tr><td class="k"><code>grabmouse</code></td><td><code>0</code></td><td>keep the pointer inside the window</td></tr>
+<tr><td class="k"><code>vsync</code></td><td><code>0</code></td><td>show each picture in step with the display&#x27;s refresh: no tearing, but the game waits for it</td></tr>
+<tr><td class="k"><code>filter</code></td><td><code>nearest</code></td><td>how the picture is scaled: nearest (sharp pixels, the default), linear (smooth) or pixelart (sharp and even at any size)</td></tr>
+<tr><td class="k"><code>pauseinactive</code></td><td><code>0</code></td><td>pause the game while its window is in the background: its clock and the sound stop; not with the network open</td></tr>
+<tr><td class="k"><code>muteinactive</code></td><td><code>0</code></td><td>silence the game while its window is in the background; the game runs on (pauseinactive stops it)</td></tr>
+</tbody></table>
+<h3 id="s-map">World map</h3>
+<table class="ctl set"><thead><tr><th>Setting</th><th>Default</th><th>What it does</th></tr></thead><tbody>
+<tr><td class="k"><code>fog</code></td><td><code>1</code></td><td>the world map dims and greys the land of territories you cannot see into (where it shows no armies): dense where you know nothing, light where you see only a City Center; borders, names and cities stay clear; not on a 256-colour screen: on by default; 0 no fog</td></tr>
+<tr><td class="k"><code>fogedge</code></td><td><code>soft</code></td><td>with fog on the HD terrain, where a territory&#x27;s fog meets another&#x27;s: soft (the default) the fog fades in gradually over a band either side of the border, hard it changes in a step at the border</td></tr>
+<tr><td class="k"><code>zoomswitch</code></td><td><code>1</code></td><td>the world map and the settlement view as one zoom: zooming the 3D world map in past its closest goes into the colony under the pointer, zooming a settlement out past its whole picture back to the world map, with a zoom through between them: on by default; 0 each stops at its limit (the numpad&#x27;s + and - still switch)</td></tr>
+<tr><td class="k"><code>mapzoom</code></td><td><code>1</code></td><td>the 3D world map zooms in and out, smoothly: the mouse wheel or a pinch about the pointer, + and - on the main keyboard; from the whole world to 3x: on by default; 0 the original&#x27;s one scale (the wheel scrolls it)</td></tr>
+<tr><td class="k"><code>colonyzoom</code></td><td><code>1</code></td><td>the settlement view shows the land around the colony and zooms in and out, smoothly, as the world map does (mapzoom): from twice the original&#x27;s view each way to 3x: on by default; 0 the original&#x27;s one view (takes effect when a game starts)</td></tr>
+<tr><td class="k"><code>mapedge</code></td><td><code>25</code></td><td>how far the world map scrolls past the world&#x27;s edge, in percent of the view each way, 0 to 50 -- the 3D map with mapzoom, and the flat (2D) map, in whole cells: 25 unless set, so the land along the edges comes out from under the modern UI&#x27;s bars; 0 stops the view at the world&#x27;s edge, as before</td></tr>
+<tr><td class="k"><code>wasd</code></td><td><code>0</code></td><td>with mapzoom, W, A, S and D held scroll the 3D world map as the arrow keys do, for as long as they are held: off unless set, as S is the game&#x27;s View Armies (taken from it while the map shows); the arrow keys scroll it held either way</td></tr>
+<tr><td class="k"><code>mapview</code></td><td><code>native</code></td><td>the modern UI&#x27;s world map and settlement view: native (the default) drawn by the modern UI at the window&#x27;s resolution from the game&#x27;s records (the HD terrain, the game&#x27;s own icons, buildings and workers), game the game&#x27;s own picture scaled to the window (a fallback, to be removed)</td></tr>
+<tr><td class="k"><code>arrowgrow</code></td><td><code>1</code></td><td>on the modern UI&#x27;s world map, the arrows of the orders carried on as a turn begins grow from your units&#x27; territory to the target, as a new border sweeps in: on by default; 0 they stand at once</td></tr>
+<tr><td class="k"><code>terrain</code></td><td><code>hd</code></td><td>the 3D world map: hd (the default) a smooth lit terrain at twice the resolution, classic the original&#x27;s (Cmd+Shift+T or Ctrl+Shift+T switches while playing)</td></tr>
+<tr><td class="k"><code>realm</code></td><td><code>glow</code></td><td>with the HD terrain, each realm&#x27;s border on the world map in its race&#x27;s colour: glow a line and a wash fading inward, tint the line and the whole realm lightly tinted, classic none (the original&#x27;s map); another player&#x27;s realm shows where you see a City Center there or more; not on a 256-colour screen: glow by default</td></tr>
+<tr><td class="k"><code>realmanim</code></td><td><code>1</code></td><td>with realm borders on the HD terrain, a territory that changes hands -- colonized, won or lost -- is animated the next time the world map shows it, and between a replay&#x27;s steps: the new border sweeps across it from the realm it joins, its front a bright line in the race&#x27;s colour, the land flashing in the race&#x27;s colour and settling; one lost to nobody fades: on by default; 0 the borders change at once</td></tr>
+<tr><td class="k"><code>waves</code></td><td><code>1</code></td><td>with the HD terrain, the world map&#x27;s water moves: waves run in to the shores of seas and lakes and ripples down the rivers, in a colony&#x27;s view too (not on the icy planet, whose water is frozen): on by default; 0 still water</td></tr>
+<tr><td class="k"><code>underground</code></td><td><code>1</code></td><td>with mapzoom, the 3D world map&#x27;s land is a slab of ground: under its edges that face the screen hangs a cut through the planet -- the land&#x27;s colour, soil, layers of rock, the sea&#x27;s water -- fading out with depth, where there was black; a colony at the world&#x27;s edge shows it too: on by default; 0 the black</td></tr>
+<tr><td class="k"><code>defense_zone_icons</code></td><td><code>&ndash;</code></td><td>Planetary Defense: the landing ring icon on each hostile zone (0 hides it)</td></tr>
+<tr><td class="k"><code>showreach</code></td><td><code>1</code></td><td>while units are dragged, the satellite map lightens the seen territories they can all move to this turn: on by default; 0 no shading</td></tr>
+<tr><td class="k"><code>droptarget</code></td><td><code>1</code></td><td>while units are dragged over the world map, the territory under the pointer is outlined: red for an attack, light grey for a move, darker when it takes more than this turn: on by default; 0 no outline</td></tr>
+<tr><td class="k"><code>orderarrows</code></td><td><code>all</code></td><td>arrows on the world map from where your units stand to where they are sent: red an attack, blue a move, wide and see-through at the tail and sharp at the head, only as far as this turn&#x27;s step; all (the default) while units are dragged and for this turn&#x27;s orders, drag only while dragging, 0 none; not on a 256-colour screen</td></tr>
+</tbody></table>
+<h3 id="s-modern">Modern UI</h3>
+<table class="ctl set"><thead><tr><th>Setting</th><th>Default</th><th>What it does</th></tr></thead><tbody>
+<tr><td class="k"><code>ui</code></td><td><code>classic</code></td><td>the screens: classic (the default) the original&#x27;s 640x480 picture scaled up, modern the screens the modern UI knows -- for now the main menu -- drawn again at the window&#x27;s own size (Cmd+Shift+M or Ctrl+Shift+M switches while playing)</td></tr>
+<tr><td class="k"><code>missiontitles</code></td><td><code>1</code></td><td>with the modern UI, each campaign mission has a title of the port&#x27;s own, after its briefing (the game names none): on Campaign Selection&#x27;s mission tiles, over its briefing there and on the briefing sheet during play: on by default; 0 the original&#x27;s, Mission 1 to 6 alone</td></tr>
+<tr><td class="k"><code>briefingvoice</code></td><td><code>1</code></td><td>with the modern UI, a campaign mission&#x27;s briefing voice plays by itself once the mission is chosen on Campaign Selection, and when Shift+F3&#x27;s briefing opens: on by default; 0 the play button alone</td></tr>
+<tr><td class="k"><code>uitheme</code></td><td><code>tactical</code></td><td>the modern UI&#x27;s look: tactical (the default) a command table&#x27;s hologram, square glass in cyan, steel dark steel panels</td></tr>
+<tr><td class="k"><code>uiscale</code></td><td><code>100</code></td><td>the modern UI&#x27;s panels and text, 75 to 150 percent of the size the window&#x27;s height gives (100, the default)</td></tr>
+<tr><td class="k"><code>uilayout</code></td><td><code>&ndash;</code></td><td>the modern UI&#x27;s layout: wide, compact or portrait; unset, the window&#x27;s shape chooses</td></tr>
+<tr><td class="k"><code>menuanim</code></td><td><code>all</code></td><td>with the modern screens, how the main menu&#x27;s backdrop moves: all (the default: the planet drifts, glows wander and pulse, stars twinkle, a scan line on tactical), drift, glows, stars (a starfield flowing past), aurora (curtains of light), sweep (a band of light crossing now and then); off a still picture</td></tr>
+<tr><td class="k"><code>briefingart</code></td><td><code>1</code></td><td>with the modern UI, Campaign Selection shows the chosen race&#x27;s picture from the original&#x27;s briefing page, its advisor: on by default; 0 the race&#x27;s turning film</td></tr>
+<tr><td class="k"><code>railbadges</code></td><td><code>1</code></td><td>the modern UI&#x27;s side bar shows badges: a gold ! on Black Market while the Skirineen are here and on Research while nothing is being researched, an hourglass on Black Market while they are on their way; on by default, 0 none</td></tr>
+<tr><td class="k"><code>playerlistopen</code></td><td><code>1</code></td><td>the player list (playerlist) open, its rows shown; 0 folded to its foot (PLAYERS, a bar for each player in its colour once its turn is ended). The list&#x27;s arrow sets it: on by default</td></tr>
+<tr><td class="k"><code>playerlist</code></td><td><code>1</code></td><td>with the modern UI, in a network game, a list of the players above the satellite view: each one&#x27;s name from the lobby in its colour, and a tick once its turn is ended: on by default; 0 none (the waiting box still names who plays)</td></tr>
+<tr><td class="k"><code>mappreview</code></td><td><code>0</code></td><td>the modern UI&#x27;s lobby (hotseat, a network game; Single Player&#x27;s always does, GALI-409) shows the random map its choices make, as the game will generate it (GALI-104); off unless set: the planet&#x27;s picture. Show map preview, under the map, writes it</td></tr>
+<tr><td class="k"><code>uimotion</code></td><td><code>full</code></td><td>the modern UI&#x27;s motion: full (the default) controls glow under the pointer, sink when pressed and flash when clicked, screens fade into each other, drawers slide in, numbers count, the queue&#x27;s rows slide; reduced the glow, the press and the flash alone; off everything at once, as before</td></tr>
+<tr><td class="k"><code>assistant_optimize_preview</code></td><td><code>1</code></td><td>the Colony Assistant&#x27;s Optimize (the modern UI) shows what it would do first, and offers Undo after it; 0 Optimize at once, as the original</td></tr>
+<tr><td class="k"><code>buildinfo</code></td><td><code>1</code></td><td>New Construction (the modern UI) shows under the chosen building&#x27;s costs what it is for: the game&#x27;s own description of it, from its Help screen: on by default; 0 the costs alone, as the original</td></tr>
+<tr><td class="k"><code>lang</code></td><td><code>&ndash;</code></td><td>the language of the port&#x27;s own text (the modern UI&#x27;s screens), lang/&lt;lang&gt;.po in the game&#x27;s folder or beside the program, or a .po file&#x27;s path; unset, English. The game&#x27;s own text is its data files&#x27;</td></tr>
+</tbody></table>
+<h3 id="s-input">Keys and mouse</h3>
+<table class="ctl set"><thead><tr><th>Setting</th><th>Default</th><th>What it does</th></tr></thead><tbody>
+<tr><td class="k"><code>touch</code></td><td><code>0</code></td><td>a finger for the mouse: tap clicks, drag holds the button, hold right-clicks, two fingers scroll (and pinch the zoomed map), three show the keyboard (on Android always; with the mouse elsewhere, to try)</td></tr>
+<tr><td class="k"><code>doubletap</code></td><td><code>1</code></td><td>with touch, a double tap is a right click (the second tap; the first stays a left click): on by default; 0 two left clicks, a finger held still the only right click. A finger&#x27;s only: the mouse&#x27;s double click stays two clicks</td></tr>
+<tr><td class="k"><code>contextcursor</code></td><td><code>1</code></td><td>with the modern UI, the cursor gently pulses brighter over its buttons, check boxes, sliders, tabs, list rows and other controls (not over the game&#x27;s maps and screens): on by default; 0 the plain arrow. The classic UI is not affected</td></tr>
+<tr><td class="k"><code>syscursor</code></td><td><code>&ndash;</code></td><td>1: the system&#x27;s pointer, always shown, with the game&#x27;s cursor picture (the game no longer draws its own); 0: the game draws its own, as the original; unset: on with the modern UI</td></tr>
+<tr><td class="k"><code>key.F6</code></td><td><code>&ndash;</code></td><td>remap a key the game sees: key.&lt;key pressed&gt;=&lt;key the game gets&gt;, a line per key; letters, digits, F1..F12, Esc, Enter, Space, Tab, Backspace, Up, Down, Left, Right, Home, End, PageUp, PageDown, Insert, Delete; the port&#x27;s own keys and typed text are not remapped</td></tr>
+<tr><td class="k"><code>tooltipkeys</code></td><td><code>1</code></td><td>a button&#x27;s tooltip names its key after the tip, &quot;End Turn  [Enter]&quot; (the key in white), as you press it (after key.&lt;from&gt;=&lt;to&gt;): on by default; 0 the tip alone</td></tr>
+<tr><td class="k"><code>smoothcursor</code></td><td><code>1</code></td><td>0 polls the mouse for the pointer every 40 ms, as the original; it is on unless set: every 8 ms, a smoother pointer</td></tr>
+</tbody></table>
+<h3 id="s-sound">Sound</h3>
+<table class="ctl set"><thead><tr><th>Setting</th><th>Default</th><th>What it does</th></tr></thead><tbody>
+<tr><td class="k"><code>nosound</code></td><td><code>0</code></td><td>no sound</td></tr>
+<tr><td class="k"><code>voice_volume</code></td><td><code>100</code></td><td>volume of the speech in scenes, 0 (silent) to 100 (as recorded, the default)</td></tr>
+<tr><td class="k"><code>buildingsound</code></td><td><code>over</code></td><td>a building&#x27;s panel: over (the default) its own sound plays over the world&#x27;s music, which plays on; pause the original&#x27;s, the music paused for the building&#x27;s sound</td></tr>
+<tr><td class="k"><code>musicplaylist</code></td><td><code>1</code></td><td>in the world, the music moves through your race&#x27;s three tracks, the next when one ends: on by default; 0 the original&#x27;s one track, looped until a battle replay ends</td></tr>
+</tbody></table>
+<h3 id="s-network">Network</h3>
+<table class="ctl set"><thead><tr><th>Setting</th><th>Default</th><th>What it does</th></tr></thead><tbody>
+<tr><td class="k"><code>net_joins_per_address</code></td><td><code>0</code></td><td>a host lets in at most so many players from one address, 0 any number (a dedicated host: 2 unless set)</td></tr>
+<tr><td class="k"><code>net_timeout</code></td><td><code>30</code></td><td>seconds a network game waits for a player (or the host) that sends nothing, not even the port&#x27;s keepalive, before it is gone: 5 to 3600, 30 unless set; 0 never (as before)</td></tr>
+<tr><td class="k"><code>net_relay</code></td><td><code>opendeadlock-relay.fly.dev</code></td><td>the relay network games are hosted and joined through, for players who cannot reach each other directly: a name or address, and a port (47624 when none); the host gets a code, the others type it at F2, and the Join a Game list shows its public games. By default the public one, opendeadlock-relay.fly.dev; off for none</td></tr>
+<tr><td class="k"><code>net_public</code></td><td><code>1</code></td><td>with net_relay, a game hosted is listed in the relay&#x27;s public list, its name and code shown on the relay&#x27;s page (/games) for anyone to join: on by default; 0 joined by its code only</td></tr>
+<tr><td class="k"><code>net_relay_token</code></td><td><code>&ndash;</code></td><td>a dedicated server&#x27;s token at the relay: the relay&#x27;s limits for servers (a secret)</td></tr>
+<tr><td class="k"><code>net_address</code></td><td><code>&ndash;</code></td><td>where to look for a network game: a name, an IPv4 or IPv6 address, or with net_relay a game&#x27;s code</td></tr>
+<tr><td class="k"><code>net_port</code></td><td><code>47624</code></td><td>the port of a network game</td></tr>
+<tr><td class="k"><code>net_upnp</code></td><td><code>0</code></td><td>when hosting, ask the router to open the game&#x27;s port (UPnP or NAT-PMP); it asks the router to open a port, so it is off unless set</td></tr>
+<tr><td class="k"><code>server</code></td><td><code>&ndash;</code></td><td>the dedicated host: the game&#x27;s name; set, the program hosts a network game with nobody at it, its seat a computer player&#x27;s (--server NAME)</td></tr>
+<tr><td class="k"><code>server_players</code></td><td><code>2</code></td><td>a dedicated host: the people the game waits for, 2 to 6 (--players)</td></tr>
+<tr><td class="k"><code>server_computers</code></td><td><code>0</code></td><td>a dedicated host: computer players beside the people and its own seat, 0 to 5 (--computers)</td></tr>
+<tr><td class="k"><code>server_ai</code></td><td><code>2</code></td><td>a dedicated host: the computer players&#x27; level, its own seat&#x27;s too: 0 hog-tied to 4 supercharged (--ai)</td></tr>
+<tr><td class="k"><code>server_size</code></td><td><code>1</code></td><td>a dedicated host: the world&#x27;s size, 0 small to 3 huge (--size)</td></tr>
+<tr><td class="k"><code>server_climate</code></td><td><code>-1</code></td><td>a dedicated host: the world&#x27;s climate, 0 to 6, -1 the one drawn (--climate)</td></tr>
+<tr><td class="k"><code>server_seed</code></td><td><code>0</code></td><td>a dedicated host: the world&#x27;s seed, 0 drawn (--seed)</td></tr>
+<tr><td class="k"><code>server_turn_seconds</code></td><td><code>300</code></td><td>a dedicated host: Auto end turn after so many seconds, 3 to 960; 0 off (--turn-seconds)</td></tr>
+<tr><td class="k"><code>server_last_seconds</code></td><td><code>0</code></td><td>a dedicated host: Last player has so many seconds, 3 to 960, in place of Auto end turn; 0 off (--last-seconds)</td></tr>
+<tr><td class="k"><code>server_random_events</code></td><td><code>1</code></td><td>a dedicated host: the game&#x27;s random events on (1) or off (0) (--random-events)</td></tr>
+<tr><td class="k"><code>server_start_wait</code></td><td><code>0</code></td><td>a dedicated host: with two people or more in and Ready, start after so many seconds, the open seats closed; 0 wait for every seat (--start-wait)</td></tr>
+<tr><td class="k"><code>server_resume</code></td><td><code>0</code></td><td>a dedicated host: 1 hosts its last autosave (msaves/) when there is one, else a new game; 0 always a new game (--resume)</td></tr>
+<tr><td class="k"><code>spectators</code></td><td><code>0</code></td><td>a network game hosted lets spectators watch it, in the replay viewer, from the host&#x27;s recording (it records even with record=off): 0 off unless 1</td></tr>
+<tr><td class="k"><code>spectators_max</code></td><td><code>4</code></td><td>how many spectators a game hosted with spectators=1 takes at once: 1 to 8, 4 unless set</td></tr>
+<tr><td class="k"><code>spectator_delay</code></td><td><code>0</code></td><td>the spectators of a game hosted see each turn only once the next begins: 1; 0 (the default) as soon as everyone has ended it</td></tr>
+<tr><td class="k"><code>hotseat</code></td><td><code>1</code></td><td>0 takes Hotseat off the network screen; it is on unless set: Hotseat (in place of Modem) starts a game for several players at this computer, taking turns</td></tr>
+<tr><td class="k"><code>chatlog</code></td><td><code>0</code></td><td>typed chat and the computer players&#x27; spoken remarks are added to the event log (not their video clips)</td></tr>
+<tr><td class="k"><code>statelog</code></td><td><code>0</code></td><td>at each network turn&#x27;s end, the game&#x27;s state sums to game.log (the network soak compares the machines&#x27;): 0 off unless 1; a dedicated host always</td></tr>
+</tbody></table>
+<h3 id="s-battle">Battles</h3>
+<table class="ctl set"><thead><tr><th>Setting</th><th>Default</th><th>What it does</th></tr></thead><tbody>
+<tr><td class="k"><code>battlepanels</code></td><td><code>1</code></td><td>the modern UI&#x27;s battle replay: the battle log&#x27;s last six entries over the battle&#x27;s top left corner -- both sides&#x27; units destroyed, retreating, mind-controlled or promoted and buildings hit: on by default; 0 none</td></tr>
+<tr><td class="k"><code>replayspeed</code></td><td><code>1</code></td><td>battle replays at 1 to 8 times the speed</td></tr>
+<tr><td class="k"><code>unitsmoke</code></td><td><code>0</code></td><td>in battle replays, a vehicle, aircraft or ship at half its strength smokes and one at a quarter burns (not infantry); not on a 256-colour screen: off by default; 1 on</td></tr>
+<tr><td class="k"><code>buildingfire</code></td><td><code>0</code></td><td>in battle replays of a settlement, damaged buildings smoke and burn and fallen ones smoulder; not on a 256-colour screen: off by default; 1 on</td></tr>
+<tr><td class="k"><code>shipsink</code></td><td><code>0</code></td><td>in battle replays at sea, ships destroyed list and sink with bubbles and rings on the water; not on a 256-colour screen: off by default; 1 on</td></tr>
+<tr><td class="k"><code>mindglow</code></td><td><code>0</code></td><td>in battle replays, a mind-controlled unit has a pulsing violet outline; not on a 256-colour screen: off by default; 1 on</td></tr>
+<tr><td class="k"><code>battleshake</code></td><td><code>0</code></td><td>in battle replays, the view shakes when a building falls or a fort or mine blows; not on a 256-colour screen: off by default; 1 on</td></tr>
+<tr><td class="k"><code>damagenumbers</code></td><td><code>0</code></td><td>in battle replays, each hit&#x27;s damage floats up from what it struck; not on a 256-colour screen: off by default; 1 on</td></tr>
+<tr><td class="k"><code>airshadows</code></td><td><code>1</code></td><td>in battle replays, aircraft and missiles cast a shadow on the ground under them, so they stand apart from the vehicles; not on a 256-colour screen: on by default; 0 none</td></tr>
+<tr><td class="k"><code>battlebars</code></td><td><code>1</code></td><td>in battle replays, a health bar over each unit, a tick where it retreats and a white flag once it does, and over each building of a settlement that has been hit and still stands; not on a 256-colour screen: on by default; 0 none</td></tr>
+<tr><td class="k"><code>battlesides</code></td><td><code>1</code></td><td>with battlebars, each unit&#x27;s bar in its side&#x27;s colour: blue yours, cyan an ally&#x27;s, orange-red an enemy&#x27;s (in a battle you are not in, blue the defender&#x27;s side); its length still the health; not on a 256-colour screen: on by default; 0 the green, yellow and red bars</td></tr>
+<tr><td class="k"><code>battleranks</code></td><td><code>1</code></td><td>with battlebars, the game&#x27;s rank badge over a veteran unit&#x27;s bar (100 experience: a blue gem) and an elite&#x27;s (above 400: an orange gem), as the unit table shows them; not on a 256-colour screen: on by default; 0 none</td></tr>
+<tr><td class="k"><code>wakes</code></td><td><code>1</code></td><td>in battle replays at a water territory, moving ships and AAVs leave ripples behind them; not on a 256-colour screen: on by default; 0 none</td></tr>
+<tr><td class="k"><code>battlecaption</code></td><td><code>0</code></td><td>over the battle replay: which battle of how many, who fights, each side&#x27;s result</td></tr>
+<tr><td class="k"><code>replaymusic</code></td><td><code>restart</code></td><td>battle replays keep their track from battle to battle, and the world&#x27;s track goes on where it was after them</td></tr>
+</tbody></table>
+<h3 id="s-game">Game</h3>
+<table class="ctl set"><thead><tr><th>Setting</th><th>Default</th><th>What it does</th></tr></thead><tbody>
+<tr><td class="k"><code>skipintro</code></td><td><code>0</code></td><td>start at the main menu: no opening movies, no trademark notice</td></tr>
+<tr><td class="k"><code>autosaves</code></td><td><code>1</code></td><td>how many single-player autosaves to keep, 2 to 99; unset or 1 is the original&#x27;s pair</td></tr>
+<tr><td class="k"><code>assistant_pins</code></td><td><code>0</code></td><td>the Colony Assistant&#x27;s tasks can be pinned (the modern UI), and Optimize leaves pinned tasks as they are; off by default: Optimize as the original</td></tr>
+<tr><td class="k"><code>assistant_open_overcrowded</code></td><td><code>0</code></td><td>the Colony Assistant opens on a colony over its housing (the original refuses), and allows there only moves into House Populace or off the colony</td></tr>
+<tr><td class="k"><code>campaignmissions</code></td><td><code>1</code></td><td>the campaign keeps which of each race&#x27;s missions were won and in how few turns (campaign\progress.txt), and the modern UI&#x27;s campaign screen shows them and starts any mission won or the next: on by default; 0 the original&#x27;s, a campaign always starting at its first mission</td></tr>
+<tr><td class="k"><code>defense_race</code></td><td><code>&ndash;</code></td><td>Planetary Defense: the invaders&#x27; race, over the map&#x27;s (chcht, cyth, human, maug, relu, tarth, uva_mosk); as a defense game starts. Unset: the map&#x27;s own</td></tr>
+<tr><td class="k"><code>defense_strength</code></td><td><code>&ndash;</code></td><td>Planetary Defense: every wave&#x27;s units in % of the map&#x27;s (50 half as many, 200 twice; each group at least one unit); as a defense game starts. Unset: the map&#x27;s own</td></tr>
+<tr><td class="k"><code>defense_turn_time</code></td><td><code>&ndash;</code></td><td>Planetary Defense: seconds a turn lasts before it ends by itself, over the map&#x27;s (Last Stand: 45); 0 no clock; as a defense game starts. Unset: the map&#x27;s own</td></tr>
+<tr><td class="k"><code>defense_file</code></td><td><code>&ndash;</code></td><td>Planetary Defense: the card&#x27;s defense file (waves, zones, rules) for the chosen mission&#x27;s planet, a path from the game&#x27;s folder; start from a copy of custom/defense/LASTSTAND.DEF. Unset: the mission&#x27;s own</td></tr>
+<tr><td class="k"><code>fastsetup</code></td><td><code>0</code></td><td>a new game&#x27;s setup goes on at once after each computer player&#x27;s pick of race and landing site, without the original&#x27;s second&#x27;s pause; not in network games</td></tr>
+<tr><td class="k"><code>seed</code></td><td><code>&ndash;</code></td><td>single player: an F2 Seed button on the world-size screen, the planet&#x27;s seed on Scenario Status; a number here is typed already</td></tr>
+<tr><td class="k"><code>loadsort</code></td><td><code>date</code></td><td>date (the default) lists the load screen newest first; name by name, as the original</td></tr>
+<tr><td class="k"><code>confirmendturn</code></td><td><code>0</code></td><td>ask before End Turn ends a turn with colonies needing attention; not in network games</td></tr>
+<tr><td class="k"><code>savename</code></td><td><code>last</code></td><td>last (the default): the save screen offers the name this game was last saved under or loaded from; race the race and turn, as the original</td></tr>
+<tr><td class="k"><code>surrender</code></td><td><code>1</code></td><td>the game menu&#x27;s Exit Scenario offers Surrender: the game ends as a defeat (its video, a campaign mission&#x27;s Retry), the others play on in a network or hotseat game: on by default; 0 Exit Scenario quits as the original&#x27;s</td></tr>
+<tr><td class="k"><code>turnclock_pause</code></td><td><code>log</code></td><td>a timed turn&#x27;s clock starts once the turn&#x27;s event log is closed (log), and stands still in the game menu, Save, Load, the options and Help too (menus); off: the original&#x27;s clock; never in network games</td></tr>
+<tr><td class="k"><code>confirmquit</code></td><td><code>1</code></td><td>quitting a game asks Yes/No, and Yes quits without saving: on by default; 0 the original&#x27;s box asking whether to save first</td></tr>
+</tbody></table>
+<h3 id="s-ai">Computer players</h3>
+<table class="ctl set"><thead><tr><th>Setting</th><th>Default</th><th>What it does</th></tr></thead><tbody>
+<tr><td class="k"><code>airetreat</code> <span class="chip k-feature" title="A rule of the game: kept in its saves, and the host's in a network game">rule</span></td><td><code>1</code></td><td>computer players&#x27; attacking units withdraw from a battle once badly damaged (at a random 50 to 99 percent of their defence lost), as in Deadlock 1: on by default; 0 they fight to the end, as the original. A rule of the game: kept with it from its start; in a network game the host&#x27;s</td></tr>
+<tr><td class="k"><code>aileader</code> <span class="chip k-feature" title="A rule of the game: kept in its saves, and the host's in a network game">rule</span></td><td><code>0</code></td><td>computer players turn on a player about to win (Manifest Destiny: a City Center short of the target; Shrine Wars: within 5 turns of the win): war, and the humans asked to ally against them; they keep that war while the player stays near winning. Off unless set; not in campaign missions. A rule of the game: kept with it from its start; in a network game the host&#x27;s</td></tr>
+<tr><td class="k"><code>ailanding</code> <span class="chip k-feature" title="A rule of the game: kept in its saves, and the host's in a network game">rule</span></td><td><code>0</code></td><td>computer players land in grasslands (plains), which grow fastest and hold the most people, unless another site is far better. Off unless set; not in campaign missions. A rule of the game: kept with it from its start; in a network game the host&#x27;s</td></tr>
+</tbody></table>
+<h3 id="s-replays">Replays</h3>
+<table class="ctl set"><thead><tr><th>Setting</th><th>Default</th><th>What it does</th></tr></thead><tbody>
+<tr><td class="k"><code>record</code></td><td><code>on</code></td><td>every game recorded as a replay in replays/ (a .DLR file: each turn&#x27;s game and orders, its battles), finished when the game ends or is quit -- a network game only when the whole game is over: on by default; off records nothing (takes effect when a game starts)</td></tr>
+<tr><td class="k"><code>replays</code></td><td><code>50</code></td><td>how many finished replays to keep in replays/, the oldest deleted first: 50 unless set; 0 keeps them all</td></tr>
+<tr><td class="k"><code>viewspeed</code></td><td><code>2000</code></td><td>the replay viewer&#x27;s Play: milliseconds a step, 250 to 20000; 2000 unless set (the bar&#x27;s speed changes it for the replay shown)</td></tr>
+<tr><td class="k"><code>viewfollow</code></td><td><code>1</code></td><td>the replay viewer&#x27;s transitions: the camera goes to each of the turn&#x27;s events in turn; on (1) unless 0 (the bar&#x27;s Follow the action changes it for the replay shown)</td></tr>
+<tr><td class="k"><code>viewbattles</code></td><td><code>0</code></td><td>the replay viewer&#x27;s transitions: the turn&#x27;s battles are played in the battle replay as they come; off (0) unless 1 (the bar&#x27;s Watch battles changes it for the replay shown)</td></tr>
+<tr><td class="k"><code>gamestats</code></td><td><code>1</code></td><td>with the modern UI, after a game is won or lost, the score screen: every player&#x27;s game told by turn from its replay -- scores, battles, events, technologies, economy, armies -- before the main menu (and from High Scores, a row&#x27;s game): on by default; 0 straight on, as the original (no replay with record=off: no screen)</td></tr>
+</tbody></table>
+<h3 id="s-info">What the game tells you</h3>
+<table class="ctl set"><thead><tr><th>Setting</th><th>Default</th><th>What it does</th></tr></thead><tbody>
+<tr><td class="k"><code>turnalert</code></td><td><code>1</code></td><td>when a turn of yours begins while the window is in the background, the Dock&#x27;s icon bounces once or the taskbar&#x27;s button lights up: on by default; 2 until you come back to the game; 0 never</td></tr>
+<tr><td class="k"><code>placementyield</code></td><td><code>1</code></td><td>a building in hand shows what it would produce at each site, and under the site it would take each material&#x27;s picture and figure; a drop keeps the yield overlay: on by default; 0 the overlay&#x27;s one-tile figures</td></tr>
+<tr><td class="k"><code>upgradeturns</code></td><td><code>1</code></td><td>on the settlement view, a building being upgraded shows the turns left beside its green upgrade arrow: on by default; 0 the original&#x27;s arrow alone</td></tr>
+<tr><td class="k"><code>buildturns</code></td><td><code>1</code></td><td>on the settlement view, a construction site being built shows the turns until its building stands, in the same green plate: on by default; 0 the site alone</td></tr>
+<tr><td class="k"><code>incomedetail</code></td><td><code>1</code></td><td>a tooltip on the credits: what the next turn likely adds to the treasury, from taxes, trade and army upkeep: on by default; 0 none</td></tr>
+<tr><td class="k"><code>moraledetail</code></td><td><code>1</code></td><td>a tooltip on the morale arrow: the morale, what changes it each turn, the riot threshold: on by default; 0 none</td></tr>
+<tr><td class="k"><code>ghostbuilding</code></td><td><code>1</code></td><td>a building being placed on the settlement view is drawn see-through, so the ground and the site outline under it show; not on a 256-colour screen: on by default; 0 the original&#x27;s solid picture</td></tr>
+<tr><td class="k"><code>icontips</code></td><td><code>1</code></td><td>on the world map, resting the pointer on an icon beside a city -- a Sea Port, an Airport, a Fuel Depot, a power shortage, a shrine, a minefield -- shows a tooltip with its name and what it does: on by default; 0 none, as the original</td></tr>
+<tr><td class="k"><code>landingtip</code></td><td><code>1</code></td><td>on the landing-site map, the territory under the pointer -- its name, terrain and whether you may land there -- shows without holding the right button (the classic screen&#x27;s balloon, the modern UI&#x27;s tooltip): on by default; 0 the right button&#x27;s balloon alone, as the original</td></tr>
+<tr><td class="k"><code>richtooltips</code></td><td><code>1</code></td><td>over your own territory on the satellite map, a second line: population and its limit, morale, food in stock and eaten a turn: on by default; 0 the name alone</td></tr>
+<tr><td class="k"><code>pactreasons</code></td><td><code>0</code></td><td>after a computer player&#x27;s certain refusal of a pact, a box says why</td></tr>
+<tr><td class="k"><code>scoredetail</code></td><td><code>1</code></td><td>on Scenario Status, a tooltip on your score lists what it is made of: on by default; 0 none</td></tr>
+<tr><td class="k"><code>goalprogress</code></td><td><code>1</code></td><td>on Scenario Status, each campaign goal says how far you are: the turn, territories held and for how long, stocks: on by default; 0 the goals alone</td></tr>
+<tr><td class="k"><code>toasts</code></td><td><code>1</code></td><td>a refusal (can&#x27;t build there, can&#x27;t afford it, Oolan&#x27;s advice) shows for a few seconds above the lower interface, its picture beside it, red for a refusal, with a sound: on by default; 0 the original&#x27;s box to click away</td></tr>
+<tr><td class="k"><code>toastsound</code></td><td><code>132</code></td><td>the sound a toast plays: a sound resource&#x27;s number, 0 for none; by default 132, the menus&#x27; click</td></tr>
+<tr><td class="k"><code>unitbadges</code></td><td><code>1</code></td><td>in the unit table, your own units get a health bar, and marks while on a mission or on the way somewhere: on by default; 0 none</td></tr>
+<tr><td class="k"><code>armysummary</code></td><td><code>0</code></td><td>the unit table&#x27;s title adds each race&#x27;s units listed there, with their attack and defence added up</td></tr>
+<tr><td class="k"><code>markunaffordable</code></td><td><code>1</code></td><td>with All on New Construction and the unit list, what cannot be paid for now (too few credits or materials, or the technology missing) is listed in red, as the costs are; the modern UI the same: on by default; 0 the original&#x27;s lists, all alike</td></tr>
+<tr><td class="k"><code>tooltipdelay</code></td><td><code>1000</code></td><td>milliseconds the pointer rests on a button before its tooltip shows, 0 to 10000; unset is the original&#x27;s 1000</td></tr>
+</tbody></table>
+<h3 id="s-system">System</h3>
+<table class="ctl set"><thead><tr><th>Setting</th><th>Default</th><th>What it does</th></tr></thead><tbody>
+<tr><td class="k"><code>console</code></td><td><code>1</code></td><td>0 takes the console off the key under Esc (` on a US keyboard); it is on unless set</td></tr>
+<tr><td class="k"><code>crashreport</code></td><td><code>0</code></td><td>after a crash, its report -- the crash&#x27;s details and the end of game.log and error.log, scrubbed of paths, names and chat, never a save -- is sent to OpenDeadlock&#x27;s developers without asking, and becomes an issue on its GitHub; off unless set (the first start asks, Settings &gt; Information): the crash box asks each time. Official releases only (GALI-35)</td></tr>
+<tr><td class="k"><code>update</code></td><td><code>notify</code></td><td>new releases: notify (the default) looks once a day, from the main menu, whether there is a newer one (a plain request for the release list, nothing of yours in it) and says so there; auto the same, and will fetch it in the background (not yet: as notify); off never asks anything (GALI-38)</td></tr>
+<tr><td class="k"><code>whatsnew</code></td><td><code>1</code></td><td>the first start of a newer version lists its changes once: on by default; 0 never</td></tr>
+<tr><td class="k"><code>update_popup</code></td><td><code>1</code></td><td>a newer release&#x27;s box comes up by itself on the main menu, once per version: on by default; 0 only the main menu&#x27;s &quot;Update to&quot; entry</td></tr>
+<tr><td class="k"><code>crash_url</code></td><td><code>&ndash;</code></td><td>where crash reports go, in place of the relay&#x27;s /crash; a build that is not an official release sends only when it is set (a test server: tools/crash_test.py). Never in a report</td></tr>
+</tbody></table>
+<p class="dim empty-find" id="nofind" hidden>Nothing matches.</p>
+</main>
+<script>
+// the filter: rows whose text has every word typed; a heading whose table has none hides
+(() => {
+  const input = document.getElementById('find'), none = document.getElementById('nofind');
+  const tables = [...document.querySelectorAll('table.ctl')];
+  input.addEventListener('input', () => {
+    const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    tables.forEach(t => {
+      let n = 0;
+      t.querySelectorAll('tbody tr').forEach(tr => {
+        const text = (tr.dataset.where || '') + ' ' + tr.textContent.toLowerCase();  // a blank Where is the row's above
+        const ok = words.every(w => text.includes(w));
+        tr.hidden = !ok; n += ok;
+      });
+      t.hidden = !n; shown += n;
+      const h = t.previousElementSibling;
+      if (h && h.tagName === 'H3') h.hidden = !n;
+    });
+    none.hidden = shown > 0;
+  });
+})();
+</script>
+<footer><div class="wrap">
+  <p><strong>Unofficial.</strong> Not affiliated with or endorsed by the rights holder of
+  Deadlock 2. No game data is included: you need your own copy of Deadlock 2 (<a
+  href="https://www.gog.com/game/deadlock_2_shrine_wars">GOG</a> or <a
+  href="https://store.steampowered.com/app/328450">Steam</a>).</p>
+  <div class="credits">
+    <p><strong>Credits and thanks.</strong> Deadlock II: Shrine Wars was made by
+    <strong>Cyberlore Studios</strong> and published by <strong>Accolade</strong> in 1998;
+    every rule, picture and sound you play is theirs. Thanks to the players who kept it alive
+    for 25 years on the Gallius IV forum, and to everyone on Discord who tests, reports bugs and
+    hosts games. OpenDeadlock is built on <a href="https://libsdl.org">SDL 3</a>,
+    <a href="https://github.com/richgel999/miniz">miniz</a>,
+    <a href="https://github.com/nothings/stb">stb_truetype</a> and
+    <a href="https://monocypher.org">Monocypher</a>, and set in
+    <a href="https://fonts.google.com/specimen/Rajdhani">Rajdhani</a> by the Indian Type
+    Foundry (SIL Open Font License).</p>
+  </div>
+  <p class="dim links">OpenDeadlock v0.8.0 &middot; <a href="changelog.html">Changelog</a>
+  &middot; <a href="feed.xml" type="application/atom+xml">Subscribe to releases (RSS/Atom)</a>
+  &middot; <a href="https://discord.gg/XdEABUBC6Z">Discord</a></p>
+</div></footer>
+<script src="lightbox.js"></script>
+<script src="compare.js"></script>
+</body></html>
