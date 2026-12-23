@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join a game - OpenDeadlock</title>
+<meta name="description" content="Join a network game of OpenDeadlock by its code: copy it, then paste it on the Join a Game screen.">
+<link rel="canonical" href="https://galius-iv.github.io/join/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenDeadlock">
+<meta property="og:title" content="Join a game - OpenDeadlock">
+<meta property="og:description" content="Join a network game of OpenDeadlock by its code: copy it, then paste it on the Join a Game screen.">
+<meta property="og:url" content="https://galius-iv.github.io/join/">
+<meta property="og:image" content="https://galius-iv.github.io/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="OpenDeadlock: Deadlock 2's world map in the modern interface">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07090d">
+<link rel="icon" href="img/icon-64.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="alternate" type="application/atom+xml" title="OpenDeadlock releases" href="feed.xml">
+<link rel="stylesheet" href="style.css">
+<meta name="robots" content="noindex">
+<!-- Google Tag Manager: the {'gtm.start', event: 'gtm.js'} push is what fires the container's
+     triggers (Initialization / Page View); loading gtm.js without it sends GA nothing -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-NRDTCGKT');</script>
+</head><body>
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NRDTCGKT"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html"><img src="img/icon-64.png" alt="" width="64" height="64">OpenDeadlock</a>
+  <button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="nav"><i></i><i></i><i></i></button>
+  <nav id="nav"><a href="downloads.html">Downloads</a><a href="whatsnew.html">What's new</a><a href="controls.html">Controls</a><a href="games.html">Online [<b class="n" id="nav-online">&ndash;</b>]</a><a href="faq.html">FAQ</a><a class="ext" href="https://discord.gg/XdEABUBC6Z">Discord<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7 9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a></nav>
+</div></header>
+<script>
+// the phone's menu: the button opens the top bar's links below it; a link, Esc or a click
+// outside closes them
+(() => {
+  const top = document.querySelector('.top'), btn = top.querySelector('.menu');
+  const set = (open) => { top.classList.toggle('open', open); btn.setAttribute('aria-expanded', open); };
+  btn.addEventListener('click', () => set(!top.classList.contains('open')));
+  top.querySelectorAll('nav a').forEach((a) => a.addEventListener('click', () => set(false)));
+  document.addEventListener('click', (e) => { if (!top.contains(e.target)) set(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+})();
+// the top bar's Online count: the games on the public relay right now (waiting + under way),
+// from its /games every 30 s; a dash when the relay is not reached
+(() => {
+  const n = document.getElementById('nav-online');
+  const load = () => fetch("https://opendeadlock-relay.fly.dev/games", { cache: 'no-store' }).then(r => r.json()).then(g => {
+    n.textContent = (g.now.lobbies ?? 0) + (g.now.playing ?? 0);
+  }).catch(() => { n.textContent = '–'; });
+  load();
+  setInterval(() => { if (!document.hidden) load(); }, 30000);
+})();
+</script>
+<main class="wrap doc joinpage">
+<p class="eyebrow">Network game</p>
+<h1 id="join-title">Join a game of OpenDeadlock</h1>
+<div class="joincode" id="join-box" hidden>
+  <span class="dim">The game's code</span>
+  <b id="join-code"></b>
+  <button class="btn primary" id="join-copy" type="button">Copy the code</button>
+  <!-- the one-click "Open in OpenDeadlock" (opendeadlock://join/CODE) goes here once the game
+       registers that link type (GALI-443): until then, the code is copied and pasted -->
+  <a class="btn" id="join-open" hidden>Open in OpenDeadlock</a>
+</div>
+<p class="lead bad" id="join-bad" hidden>This is not a game's code. A code is six letters and
+digits, such as <code>K7Q4MD</code>: ask the host for it again.</p>
+<noscript><p class="lead">The game's code is the six letters and digits at the end of this
+page's address, after <code>?c=</code>.</p></noscript>
+<h2>How to join</h2>
+<ol class="steps">
+  <li>Start OpenDeadlock and choose <em>Multiplayer</em>, then <em>TCP/IP</em> and
+  <em>Join a game</em>.</li>
+  <li>On the Join a Game screen press <kbd>F2</kbd> (<em>Join by code</em>) and paste the code.
+  The game finds the host through the relay: nothing to set up, no port to open.</li>
+  <li>Or start it from a command line: <code id="join-cmd">DEADLOCK --join CODE</code>.</li>
+</ol>
+<p class="dim">You and the host need the same version of OpenDeadlock. A game takes no new
+players once it has started, nor once it is full: the game says so if the code no longer
+works.</p>
+<div class="cta">
+  <a class="btn primary big" href="downloads.html">Get OpenDeadlock</a>
+  <a class="btn big" href="games.html">Other games waiting</a>
+  <a class="btn big" href="https://discord.gg/XdEABUBC6Z">Discord</a>
+</div>
+<p class="dim">You need your own copy of Deadlock 2 (GOG or Steam) to play.</p>
+</main>
+<script>
+(() => {
+  const ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  const raw = new URLSearchParams(location.search).get('c') || '';
+  const code = raw.toUpperCase().replace(/[\s-]/g, '');
+  const ok = code.length === 6 && [...code].every((ch) => ALPHABET.includes(ch));
+  if (!raw) return;                         // no code given: the steps alone
+  if (!ok) { document.getElementById('join-bad').hidden = false; return; }
+  document.title = 'Join game ' + code + ' - OpenDeadlock';
+  document.getElementById('join-title').textContent = 'Join game ' + code;
+  document.getElementById('join-code').textContent = code;
+  document.getElementById('join-cmd').textContent = 'DEADLOCK --join ' + code;
+  document.getElementById('join-box').hidden = false;
+  const copy = document.getElementById('join-copy');
+  copy.addEventListener('click', () => {
+    const done = () => { copy.textContent = 'Copied'; setTimeout(() => { copy.textContent = 'Copy the code'; }, 1500); };
+    if (navigator.clipboard) navigator.clipboard.writeText(code).then(done, () => select());
+    else select();
+  });
+  // no clipboard (an old browser, a page not over https): the code selected for Ctrl+C
+  function select() {
+    const r = document.createRange();
+    r.selectNodeContents(document.getElementById('join-code'));
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+  }
+})();
+</script>
+<footer><div class="wrap">
+  <p><strong>Unofficial.</strong> Not affiliated with or endorsed by the rights holder of
+  Deadlock 2. No game data is included: you need your own copy of Deadlock 2 (<a
+  href="https://www.gog.com/game/deadlock_2_shrine_wars">GOG</a> or <a
+  href="https://store.steampowered.com/app/328450">Steam</a>).</p>
+  <div class="credits">
+    <p><strong>Credits and thanks.</strong> Deadlock II: Shrine Wars was made by
+    <strong>Cyberlore Studios</strong> and published by <strong>Accolade</strong> in 1998;
+    every rule, picture and sound you play is theirs. Thanks to the players who kept it alive
+    for 25 years on the Gallius IV forum, and to everyone on Discord who tests, reports bugs and
+    hosts games. OpenDeadlock is built on <a href="https://libsdl.org">SDL 3</a>,
+    <a href="https://github.com/richgel999/miniz">miniz</a>,
+    <a href="https://github.com/nothings/stb">stb_truetype</a> and
+    <a href="https://monocypher.org">Monocypher</a>, and set in
+    <a href="https://fonts.google.com/specimen/Rajdhani">Rajdhani</a> by the Indian Type
+    Foundry (SIL Open Font License).</p>
+  </div>
+  <p class="dim links">OpenDeadlock v0.9.0 &middot; <a href="changelog.html">Changelog</a>
+  &middot; <a href="feed.xml" type="application/atom+xml">Subscribe to releases (RSS/Atom)</a>
+  &middot; <a href="https://discord.gg/XdEABUBC6Z">Discord</a></p>
+</div></footer>
+<script src="lightbox.js"></script>
+<script src="compare.js"></script>
+</body></html>
