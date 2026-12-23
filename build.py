@@ -1227,6 +1227,9 @@ def main():
     for name, key, title in [("index.html", "home", "OpenDeadlock - Deadlock 2: Shrine Wars, rebuilt for today"),
                              ("faq.html", "faq", "FAQ - OpenDeadlock")]:
         text = open(os.path.join(HERE, "src", name), encoding="utf-8").read()
+        # a release made without the APK: no link to it, as on Downloads (GALI-335)
+        if release_info(version)[0] and "opendeadlock-%s-android.apk" % version not in release_info(version)[0]:
+            text = re.sub(r'\n *<a href="\{\{DOWNLOAD\}\}-android\.apk">[^\n]*', "", text)
         for k, v in fields.items():
             text = text.replace("{{%s}}" % k, v)
         body = re.search(r"<body>(.*)</body>", text, re.S).group(1).strip()
