@@ -1033,6 +1033,8 @@ def downloads(version):
     for name, tail, needs in PLATFORMS:
         zip_name = "opendeadlock-%s-%s.zip" % (version, tail)
         size = sizes.get(zip_name)
+        if sizes and not size:      # a release made without this build (GALI-505): no row, as the APK's below
+            continue
         rows.append(
             '<div class="dl-row"><div class="dl-what"><h3>%s <span>%s</span></h3><p>%s</p></div>'
             '<a class="btn primary" href="%s%s">Download%s</a></div>'
@@ -1227,9 +1229,12 @@ def main():
     for name, key, title in [("index.html", "home", "OpenDeadlock - Deadlock 2: Shrine Wars, rebuilt for today"),
                              ("faq.html", "faq", "FAQ - OpenDeadlock")]:
         text = open(os.path.join(HERE, "src", name), encoding="utf-8").read()
-        # a release made without the APK: no link to it, as on Downloads (GALI-335)
-        if release_info(version)[0] and "opendeadlock-%s-android.apk" % version not in release_info(version)[0]:
-            text = re.sub(r'\n *<a href="\{\{DOWNLOAD\}\}-android\.apk">[^\n]*', "", text)
+        # a file the release does not have (no APK, no Linux arm64 build): no link to it, as on
+        # Downloads (GALI-335, GALI-505)
+        files = release_info(version)[0]
+        if files:
+            text = re.sub(r'\n *<a href="\{\{DOWNLOAD\}\}-([^"]+)">[^\n]*',
+                          lambda m: m.group(0) if "opendeadlock-%s-%s" % (version, m.group(1)) in files else "", text)
         for k, v in fields.items():
             text = text.replace("{{%s}}" % k, v)
         body = re.search(r"<body>(.*)</body>", text, re.S).group(1).strip()
