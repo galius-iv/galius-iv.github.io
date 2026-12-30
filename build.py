@@ -50,6 +50,8 @@ ROOT = os.path.join(os.path.dirname(HERE), "opendeadlock")  # the checkout; --re
 # settings) are pages of the site now (controls.html, the FAQ)
 # the players' Discord server: finding games, questions, bugs
 DISCORD_URL = "https://discord.gg/XdEABUBC6Z"
+# the interface's design system, public (GALI-507): its screens, components and how to change them
+DESIGN_URL = "https://galius-iv.github.io/design-system/"
 # The downloads: the release's files again, as a release of this repository, which is
 # public (the OpenDeadlock repository is private, so its releases' links work only for its
 # members). The page links only here for downloads.
@@ -571,6 +573,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
   <p class="dim links">OpenDeadlock v%(version)s &middot; <a href="changelog.html">Changelog</a>
   &middot; <a href="feed.xml" type="application/atom+xml">Subscribe to releases (RSS/Atom)</a>
+  &middot; <a href="%(design)s">Design system</a>
   &middot; <a href="%(discord)s">Discord</a></p>
 </div></footer>
 <script src="lightbox.js"></script>
@@ -579,7 +582,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 """ % {"title": html.escape(title), "desc": html.escape(PAGES[key][1]),
        "url": SITE_URL + ("" if key == "home" else PAGES[key][0]), "site": SITE_URL,
        "nav": nav, "relay": json.dumps(RELAY_GAMES), "body": body, "version": version, "discord": DISCORD_URL,
-       "extra": extra_head, "base": "\n" + base if base else ""}
+       "design": DESIGN_URL, "extra": extra_head, "base": "\n" + base if base else ""}
 
 
 def entry_title(entry):
@@ -1219,7 +1222,7 @@ def main():
              "join/index.html": page("Join a game - OpenDeadlock", "join", JOIN % {"discord": DISCORD_URL},
                                      version, extra_head='\n<base href="/">\n<meta name="robots" content="noindex">')}
 
-    fields = {"VERSION": version, "DISCORD": DISCORD_URL,
+    fields = {"VERSION": version, "DISCORD": DISCORD_URL, "DESIGN": DESIGN_URL,
               "RELEASE": "%s/releases/tag/v%s" % (DL_URL, version),
               "DOWNLOAD": "%s/releases/download/v%s/opendeadlock-%s" % (DL_URL, version, version),
               "SIZES": html.escape(json.dumps(release_info(version)[0])),
@@ -1412,9 +1415,10 @@ Key facts:
 ## Elsewhere
 
 - [Discord](%(discord)s): players, finding games, help
+- [Design system](%(design)s): the modern interface's screens and components, and how to propose a change
 - [Deadlock 2 on GOG](https://www.gog.com/game/deadlock_2_shrine_wars)
 - [Deadlock 2 on Steam](https://store.steampowered.com/app/328450)
-""" % {"version": version, "site": SITE_URL, "discord": DISCORD_URL,
+""" % {"version": version, "site": SITE_URL, "discord": DISCORD_URL, "design": DESIGN_URL,
        "bugs": counts["game"], "qol": counts["feature"] + counts["qol"]}
 
 
