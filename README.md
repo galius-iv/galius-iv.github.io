@@ -63,4 +63,5 @@ of the relay. It is not in the top bar or the sitemap (`noindex`). A place for t
 "Open in OpenDeadlock" (`opendeadlock://join/CODE`, GALI-443) is in it, hidden.
 
 The page links to [OpenDeadlock's Discord](https://discord.gg/XdEABUBC6Z) (`DISCORD_URL` in build.py): the
-landing page's button, the footer and the FAQ.
+landing page's button, the footer and the FAQ. The footer and the FAQ also link to the
+interface's [design system](https://galius-iv.github.io/design-system/) (`DESIGN_URL`, galius-iv/design-system).
